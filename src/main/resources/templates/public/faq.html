@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<header class="page-banner text-white"
+        th:style="'background-image: linear-gradient(rgba(17,24,39,0.68), rgba(17,24,39,0.72)), url(' + @{/images/home-slide-2.jpg} + ');'">
+    <div class="container">
+        <h1 class="fw-bold mb-2">Frequently Asked Questions</h1>
+        <p class="text-light opacity-90 mb-0">Quick answers about Maharashtra tours, seasons, and bookings.</p>
+    </div>
+</header>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="accordion shadow-sm" id="faqAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            What is the best time to visit Maharashtra?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            October to February offers pleasant weather across most of Maharashtra including Konkan beaches,
+                            heritage caves, and forts. Monsoon (July to September) is ideal for lush Sahyadri waterfalls and hills.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            Are Ajanta Caves open every day?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Ajanta Caves are closed on Mondays. When planning heritage tours around Chhatrapati Sambhajinagar,
+                            we recommend scheduling Ajanta visits between Tuesday and Sunday.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            What does "Draft sample schedule" mean on some packages?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            It means the itinerary is a preliminary sample outline awaiting final operational confirmation
+                            of timings and partner hotels before going live for commercial bookings.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            Does MahaYatra store my debit or credit card details?
+                        </button>
+                    </h2>
+                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            No. MahaYatra never collects or stores card numbers, expiry dates, CVC, or CVV codes on its servers.
+                            Payments are handled through a gateway abstraction storing only transaction references and statuses.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                            How can I ask about a custom itinerary or group trip?
+                        </button>
+                    </h2>
+                    <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Use our <a th:href="@{/contact}" class="text-saffron fw-medium">Contact Us</a> page to send an inquiry.
+                            Our travel agents review and respond to every submitted request.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

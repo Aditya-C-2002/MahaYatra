@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<header class="page-banner text-white"
+        th:style="'background-image: linear-gradient(rgba(17,24,39,0.68), rgba(17,24,39,0.72)), url(' + @{/images/hero-maharashtra.jpg} + ');'">
+    <div class="container">
+        <h1 class="fw-bold mb-2">About MahaYatra</h1>
+        <p class="text-light opacity-90 mb-0">Connecting travelers with the heritage, hills, and coast of Maharashtra.</p>
+    </div>
+</header>
+
+<main class="container py-5">
+    <div class="row g-5 align-items-center">
+        <div class="col-lg-6">
+            <img th:src="@{/images/about-img.jpg}" alt="Maharashtra Travel" class="detail-cover-img shadow-sm">
+        </div>
+        <div class="col-lg-6">
+            <h2 class="fw-bold mb-3">Making Maharashtra Travel Simple &amp; Transparent</h2>
+            <p class="text-muted">
+                MahaYatra is a modern Maharashtra travel and tour management platform designed to help
+                travelers explore destinations confidently — from the misty viewpoints of Mahabaleshwar
+                and serene beaches of Ratnagiri and Ganpatipule to the UNESCO caves of Ajanta and Ellora.
+            </p>
+            <p class="text-muted mb-4">
+                Every itinerary clearly indicates whether details are verified or still in draft review,
+                pricing is calculated transparently on the server, and dedicated portals keep customers,
+                travel agents, and administrators aligned throughout every journey.
+            </p>
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <div class="card border-0 shadow-sm p-3 text-center h-100">
+                        <div class="fw-bold fs-4 text-saffron">14+</div>
+                        <div class="small text-muted">Destinations</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="card border-0 shadow-sm p-3 text-center h-100">
+                        <div class="fw-bold fs-4 text-saffron">12</div>
+                        <div class="small text-muted">Curated Tours</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="card border-0 shadow-sm p-3 text-center h-100">
+                        <div class="fw-bold fs-4 text-saffron">3</div>
+                        <div class="small text-muted">Role Portals</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -25,6 +25,18 @@
                     <a class="nav-link" th:classappend="${activeNav == 'packages'} ? 'active fw-semibold' : ''"
                        th:href="@{/packages}">Packages</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeNav == 'about'} ? 'active fw-semibold' : ''"
+                       th:href="@{/about}">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeNav == 'faq'} ? 'active fw-semibold' : ''"
+                       th:href="@{/faq}">FAQ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeNav == 'contact'} ? 'active fw-semibold' : ''"
+                       th:href="@{/contact}">Contact</a>
+                </li>
                 <li class="nav-item ms-lg-2">
                     <a class="btn btn-saffron btn-sm px-3" th:href="@{/packages}">Explore Tours</a>
                 </li>

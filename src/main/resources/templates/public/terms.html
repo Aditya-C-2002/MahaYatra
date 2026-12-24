@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<header class="page-banner text-white"
+        th:style="'background-image: linear-gradient(rgba(17,24,39,0.72), rgba(17,24,39,0.76)), url(' + @{/images/home-slide-3.jpg} + ');'">
+    <div class="container">
+        <h1 class="fw-bold mb-2">Terms &amp; Conditions</h1>
+        <p class="text-light opacity-90 mb-0">General terms governing bookings and use of the MahaYatra platform.</p>
+    </div>
+</header>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm p-4 p-md-5">
+                <h5 class="fw-semibold">1. Platform Usage</h5>
+                <p class="text-muted">By using MahaYatra, you agree to provide accurate account and traveler details and to use the platform only for lawful tourism inquiries and bookings.</p>
+
+                <h5 class="fw-semibold mt-4">2. Pricing &amp; Confirmation</h5>
+                <p class="text-muted">All package prices are shown in Indian Rupees (INR) and verified server-side during booking creation. A reservation is confirmed only after backend payment verification succeeds.</p>
+
+                <h5 class="fw-semibold mt-4">3. Cancellations</h5>
+                <p class="text-muted">Customers may submit cancellation requests from their booking details page. Requests are reviewed and processed by an administrator before status updates to cancelled.</p>
+
+                <h5 class="fw-semibold mt-4">4. Sample Schedules &amp; Availability</h5>
+                <p class="text-muted">Packages marked as draft sample schedules are illustrative outlines pending final operational confirmation. Monument timings (such as Ajanta Caves closing on Mondays) may affect itineraries.</p>
+
+                <h5 class="fw-semibold mt-4">5. Governing Law</h5>
+                <p class="text-muted mb-0">These terms are governed by the laws of India, with jurisdiction in Maharashtra.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

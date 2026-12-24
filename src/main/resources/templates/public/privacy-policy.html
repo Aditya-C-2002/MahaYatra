@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<header class="page-banner text-white"
+        th:style="'background-image: linear-gradient(rgba(17,24,39,0.72), rgba(17,24,39,0.76)), url(' + @{/images/home-slide-3.jpg} + ');'">
+    <div class="container">
+        <h1 class="fw-bold mb-2">Privacy Policy</h1>
+        <p class="text-light opacity-90 mb-0">How MahaYatra handles and protects your information.</p>
+    </div>
+</header>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm p-4 p-md-5">
+                <h5 class="fw-semibold">1. Information We Collect</h5>
+                <p class="text-muted">When you create an account, submit an inquiry, or book a tour, we collect basic contact details (name, email, phone number) and traveler information strictly required for booking operations.</p>
+
+                <h5 class="fw-semibold mt-4">2. Password &amp; Payment Security</h5>
+                <p class="text-muted">User passwords are stored exclusively as salted BCrypt hashes. MahaYatra never stores card numbers, CVC, CVV, or banking passwords on its servers.</p>
+
+                <h5 class="fw-semibold mt-4">3. How We Use Information</h5>
+                <p class="text-muted">Your details are used to confirm reservations, respond to inquiries, display your booking history, and enforce role-based access control. We do not sell customer data to third parties.</p>
+
+                <h5 class="fw-semibold mt-4">4. Cookies &amp; Sessions</h5>
+                <p class="text-muted">We use essential server-side session cookies for authentication and CSRF protection while browsing protected portals.</p>
+
+                <h5 class="fw-semibold mt-4">5. Contact</h5>
+                <p class="text-muted mb-0">For privacy questions, reach out anytime via the <a th:href="@{/contact}" class="text-saffron">Contact Us</a> page.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

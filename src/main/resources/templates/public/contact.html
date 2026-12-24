@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<header class="page-banner text-white"
+        th:style="'background-image: linear-gradient(rgba(17,24,39,0.68), rgba(17,24,39,0.72)), url(' + @{/images/hero-maharashtra.jpg} + ');'">
+    <div class="container">
+        <h1 class="fw-bold mb-2">Contact Us</h1>
+        <p class="text-light opacity-90 mb-0">Have a question about a tour package or custom trip? Send us a message.</p>
+    </div>
+</header>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="card border-0 shadow-sm p-4 p-md-5">
+                <h4 class="fw-semibold mb-4">Send an Inquiry</h4>
+                <form th:action="@{/contact}" th:object="${inquiryForm}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label fw-medium">Full Name *</label>
+                            <input type="text" id="name" th:field="*{name}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                   placeholder="Your name">
+                            <div class="invalid-feedback" th:errors="*{name}">Name error</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label fw-medium">Email Address *</label>
+                            <input type="email" id="email" th:field="*{email}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                   placeholder="you@example.com">
+                            <div class="invalid-feedback" th:errors="*{email}">Email error</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label fw-medium">Phone (Optional)</label>
+                            <input type="text" id="phone" th:field="*{phone}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                                   placeholder="+91 9876543210">
+                            <div class="invalid-feedback" th:errors="*{phone}">Phone error</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="subject" class="form-label fw-medium">Subject *</label>
+                            <input type="text" id="subject" th:field="*{subject}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('subject')} ? 'is-invalid'"
+                                   placeholder="Custom Konkan trip inquiry">
+                            <div class="invalid-feedback" th:errors="*{subject}">Subject error</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="message" class="form-label fw-medium">Message *</label>
+                            <textarea id="message" th:field="*{message}" rows="5"
+                                      class="form-control" th:classappend="${#fields.hasErrors('message')} ? 'is-invalid'"
+                                      placeholder="Tell us your preferred dates, group size, or questions..."></textarea>
+                            <div class="invalid-feedback" th:errors="*{message}">Message error</div>
+                        </div>
+                        <div class="col-12 pt-2">
+                            <button type="submit" class="btn btn-saffron px-4 py-2">Submit Inquiry</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
