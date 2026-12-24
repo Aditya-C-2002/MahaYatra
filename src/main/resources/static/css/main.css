@@ -7,6 +7,7 @@
 body {
     font-family: 'Poppins', sans-serif;
     color: #1f2937;
+    background-color: #f9fafb;
 }
 
 .text-saffron {
@@ -14,7 +15,7 @@ body {
 }
 
 .bg-saffron-soft {
-    background-color: rgba(249, 115, 22, 0.9);
+    background-color: rgba(249, 115, 22, 0.92);
     color: #fff;
 }
 
@@ -32,24 +33,59 @@ body {
     color: #fff;
 }
 
+.btn-outline-saffron {
+    border-color: var(--my-saffron);
+    color: var(--my-saffron-dark);
+    font-weight: 500;
+}
+
+.btn-outline-saffron:hover,
+.btn-outline-saffron.active {
+    background-color: var(--my-saffron);
+    border-color: var(--my-saffron);
+    color: #fff;
+}
+
 .my-navbar .nav-link.active {
     color: var(--my-saffron-dark);
 }
 
 .hero-section {
-    min-height: 70vh;
+    min-height: 68vh;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
 }
 
-.feature-card {
+.page-banner {
+    background-color: var(--my-dark);
+    background-size: cover;
+    background-position: center;
+    padding: 4rem 0;
+}
+
+.card-img-cover {
+    height: 210px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.detail-cover-img {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 0.75rem;
+}
+
+.feature-card,
+.catalog-card {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.feature-card:hover {
+.feature-card:hover,
+.catalog-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.09) !important;
 }
 
 .icon-circle {
@@ -63,8 +99,40 @@ body {
     font-size: 1.4rem;
 }
 
+.price-strike {
+    text-decoration: line-through;
+    color: #9ca3af;
+    font-size: 0.9rem;
+}
+
+.itinerary-badge {
+    min-width: 68px;
+    background-color: rgba(249, 115, 22, 0.12);
+    color: var(--my-saffron-dark);
+    font-weight: 600;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--my-saffron);
+    border-color: var(--my-saffron);
+    color: #fff;
+}
+
+.pagination .page-link {
+    color: var(--my-dark);
+}
+
 .my-footer {
     background-color: var(--my-dark);
+}
+
+.footer-links a {
+    color: #9ca3af;
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    color: var(--my-saffron);
 }
 
 .tracking-wide {

@@ -14,16 +14,19 @@
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item">
-                    <a class="nav-link" th:classappend="${activeNav == 'home'} ? 'active fw-semibold' : ''" th:href="@{/}">Home</a>
+                    <a class="nav-link" th:classappend="${activeNav == 'home'} ? 'active fw-semibold' : ''"
+                       th:href="@{/}">Home</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#highlights">Highlights</a>
+                    <a class="nav-link" th:classappend="${activeNav == 'destinations'} ? 'active fw-semibold' : ''"
+                       th:href="@{/destinations}">Destinations</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#roadmap">Build Status</a>
+                    <a class="nav-link" th:classappend="${activeNav == 'packages'} ? 'active fw-semibold' : ''"
+                       th:href="@{/packages}">Packages</a>
                 </li>
                 <li class="nav-item ms-lg-2">
-                    <a class="btn btn-saffron btn-sm px-3" th:href="@{/actuator/health}" target="_blank" rel="noopener">Health Status</a>
+                    <a class="btn btn-saffron btn-sm px-3" th:href="@{/packages}">Explore Tours</a>
                 </li>
             </ul>
         </div>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<main class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/packages}" class="text-decoration-none">Packages</a></li>
+            <li class="breadcrumb-item active" th:text="${pkg.title}">Package</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <img th:src="@{${pkg.coverImageUrl}}" th:alt="${pkg.title}" class="detail-cover-img shadow-sm mb-4">
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-light text-dark border px-3 py-2"
+                      th:text="'Departure: ' + ${pkg.departureCity}">Departure: Pune</span>
+                <span class="badge bg-light text-dark border px-3 py-2"
+                      th:text="${pkg.durationDays} + ' Days / ' + ${pkg.durationNights} + ' Nights'">5D/4N</span>
+                <span th:if="${pkg.dataVerified}" class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-3 py-2">
+                    Verified itinerary
+                </span>
+                <span th:if="${!pkg.dataVerified}" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
+                    Draft sample schedule &mdash; pending final confirmation
+                </span>
+            </div>
+
+            <h1 class="fw-bold mb-3" th:text="${pkg.title}">Package Title</h1>
+            <p class="lead text-muted" th:text="${pkg.summary}">Summary</p>
+            <p th:if="${pkg.description}" th:text="${pkg.description}">Description</p>
+
+            <!-- Destinations Covered -->
+            <section class="mt-4" th:if="${!#lists.isEmpty(packageDestinations)}">
+                <h4 class="fw-semibold mb-3">Destinations Covered</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:each="pd : ${packageDestinations}"
+                       th:href="@{/destinations/{slug}(slug=${pd.destination.slug})}"
+                       class="btn btn-outline-secondary btn-sm">
+                        <span th:text="${pd.visitOrder} + '. ' + ${pd.destination.name}">Destination</span>
+                        <span th:if="${pd.nightsStay > 0}" class="text-muted"
+                              th:text="' (' + ${pd.nightsStay} + 'N)'">(1N)</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Day-Wise Itinerary -->
+            <section class="mt-5">
+                <h4 class="fw-semibold mb-3">Day-Wise Itinerary</h4>
+                <div class="card border-0 shadow-sm mb-3" th:each="day : ${itineraryDays}">
+                    <div class="card-body d-flex gap-3 align-items-start">
+                        <span class="badge itinerary-badge py-2 px-3 rounded-pill"
+                              th:text="'Day ' + ${day.dayNumber}">Day 1</span>
+                        <div>
+                            <h6 class="fw-semibold mb-1" th:text="${day.title}">Day Title</h6>
+                            <p class="text-muted small mb-2" th:text="${day.description}">Day Description</p>
+                            <div class="small text-secondary">
+                                <span th:if="${day.mealsIncluded}" th:text="'Meals: ' + ${day.mealsIncluded}">Meals</span>
+                                <span th:if="${day.overnightCity}" th:text="' &middot; Stay: ' + ${day.overnightCity}">Stay</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p th:if="${#lists.isEmpty(itineraryDays)}" class="text-muted small">
+                    Itinerary details will be published soon.
+                </p>
+            </section>
+
+            <!-- Hotel Options -->
+            <section class="mt-5" th:if="${!#lists.isEmpty(hotelOptions)}">
+                <h4 class="fw-semibold mb-2">Accommodation Tier Options</h4>
+                <p class="small text-muted mb-3">
+                    Entries labeled <em>Demo</em> are sample tier placeholders pending final partner confirmation.
+                </p>
+                <div class="table-responsive card border-0 shadow-sm">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Destination</th>
+                                <th>Option</th>
+                                <th>Category</th>
+                                <th>Room Type</th>
+                                <th class="text-end">Add-on / Night</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="h : ${hotelOptions}">
+                                <td th:text="${h.destination.name}">City</td>
+                                <td>
+                                    <span class="fw-medium" th:text="${h.name}">Hotel Name</span>
+                                    <span th:if="${h.demoPlaceholder}" class="badge bg-light text-secondary border ms-1">Demo</span>
+                                </td>
+                                <td th:text="${h.starRating} + '-Star'">3-Star</td>
+                                <td class="small text-muted" th:text="${h.roomType}">Deluxe</td>
+                                <td class="text-end fw-medium"
+                                    th:text="${h.pricePerNightAddon.signum() == 0 ? 'Included' : '+₹' + #numbers.formatDecimal(h.pricePerNightAddon, 0, 'COMMA', 0, 'POINT')}">
+                                    Included
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Inclusions / Exclusions -->
+            <section class="row g-3 mt-4">
+                <div class="col-md-6" th:if="${pkg.inclusions}">
+                    <div class="card h-100 border-0 shadow-sm p-3">
+                        <h6 class="fw-semibold text-success mb-2">Inclusions</h6>
+                        <p class="small text-muted mb-0" th:text="${pkg.inclusions}">Inclusions</p>
+                    </div>
+                </div>
+                <div class="col-md-6" th:if="${pkg.exclusions}">
+                    <div class="card h-100 border-0 shadow-sm p-3">
+                        <h6 class="fw-semibold text-danger mb-2">Exclusions</h6>
+                        <p class="small text-muted mb-0" th:text="${pkg.exclusions}">Exclusions</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customer Reviews -->
+            <section class="mt-5">
+                <h4 class="fw-semibold mb-3">Traveler Reviews</h4>
+                <div th:if="${#lists.isEmpty(reviews)}" class="card border-0 shadow-sm p-4 text-muted small">
+                    No approved traveler reviews yet. Reviews appear here after travelers complete their trip and moderation approves them.
+                </div>
+                <div class="card border-0 shadow-sm mb-3 p-3" th:each="review : ${reviews}">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-semibold" th:text="${review.user.fullName}">Traveler</span>
+                        <span class="text-saffron fw-semibold" th:text="${review.rating} + ' / 5'">5 / 5</span>
+                    </div>
+                    <h6 class="mb-1" th:if="${review.title}" th:text="${review.title}">Title</h6>
+                    <p class="small text-muted mb-0" th:text="${review.comment}">Comment</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sticky Pricing Card -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-4 sticky-top" style="top: 90px;">
+                <span class="small text-muted text-uppercase fw-medium">Starting From</span>
+                <div class="d-flex align-items-baseline gap-2 mt-1">
+                    <span class="fs-2 fw-bold text-dark"
+                          th:text="'₹' + ${#numbers.formatDecimal(pkg.sellingPrice, 0, 'COMMA', 0, 'POINT')}">₹16,800</span>
+                    <span class="price-strike"
+                          th:text="'₹' + ${#numbers.formatDecimal(pkg.originalPrice, 0, 'COMMA', 0, 'POINT')}">₹21,000</span>
+                </div>
+                <div class="small text-muted mb-3">per adult (child:
+                    <span th:text="'₹' + ${#numbers.formatDecimal(pkg.childPrice, 0, 'COMMA', 0, 'POINT')}">₹8,400</span>)
+                </div>
+
+                <hr>
+                <ul class="list-unstyled small text-muted mb-4">
+                    <li class="mb-2"><strong>Departure City:</strong> <span th:text="${pkg.departureCity}">Pune</span></li>
+                    <li class="mb-2"><strong>Duration:</strong> <span th:text="${pkg.durationDays} + 'D / ' + ${pkg.durationNights} + 'N'">5D / 4N</span></li>
+                    <li class="mb-0"><strong>Price Accuracy:</strong> Calculated server-side at booking</li>
+                </ul>
+
+                <div class="alert alert-light border small text-muted mb-3">
+                    Online booking &amp; customer login will be enabled in the upcoming Authentication &amp; Booking milestones.
+                </div>
+                <a th:href="@{/packages}" class="btn btn-outline-saffron w-100">Back to All Packages</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

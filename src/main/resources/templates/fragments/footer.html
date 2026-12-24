@@ -1,21 +1,36 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<footer th:fragment="footer" class="my-footer text-light py-4 mt-auto">
+<footer th:fragment="footer" class="my-footer text-light py-5 mt-auto">
     <div class="container">
-        <div class="row gy-3 align-items-center">
-            <div class="col-md-6">
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <img th:src="@{/images/mahayatra-logo.png}" alt="MahaYatra" width="28" height="28">
+        <div class="row gy-4">
+            <div class="col-md-5">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <img th:src="@{/images/mahayatra-logo.png}" alt="MahaYatra" width="32" height="32">
                     <span class="fw-semibold fs-5">Maha<span class="text-saffron">Yatra</span></span>
                 </div>
                 <p class="small text-secondary mb-0">
-                    Maharashtra Travel &amp; Tour Management Platform &mdash; Built with Java 21 &amp; Spring Boot 4.2.0.
+                    Discover hill stations, Konkan beaches, ancient caves, forts, and spiritual trails
+                    across Maharashtra with transparent planning and curated itineraries.
                 </p>
             </div>
-            <div class="col-md-6 text-md-end small text-secondary">
-                &copy; 2026 MahaYatra &middot; All rights reserved
+            <div class="col-6 col-md-3">
+                <h6 class="text-uppercase small fw-semibold mb-3">Explore</h6>
+                <ul class="list-unstyled small mb-0 footer-links">
+                    <li class="mb-2"><a th:href="@{/}">Home</a></li>
+                    <li class="mb-2"><a th:href="@{/destinations}">Destinations</a></li>
+                    <li class="mb-2"><a th:href="@{/packages}">Tour Packages</a></li>
+                </ul>
             </div>
+            <div class="col-6 col-md-4">
+                <h6 class="text-uppercase small fw-semibold mb-3">Platform</h6>
+                <p class="small text-secondary mb-1">Maharashtra Travel &amp; Tour Management</p>
+                <p class="small text-secondary mb-0">Built with Java 21, Spring Boot 4.2.0 &amp; MySQL 8</p>
+            </div>
+        </div>
+        <hr class="border-secondary my-4">
+        <div class="small text-secondary text-center">
+            &copy; 2026 MahaYatra &middot; All rights reserved
         </div>
     </div>
 </footer>

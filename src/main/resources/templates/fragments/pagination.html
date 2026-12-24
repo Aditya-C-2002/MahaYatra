@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="packagesPagination(page, query, sort)"
+     th:if="${page.totalPages > 1}" aria-label="Packages pagination" class="mt-4">
+    <ul class="pagination justify-content-center mb-0">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/packages(page=${page.number - 1}, q=${query}, sort=${sort})}">Previous</a>
+        </li>
+        <li class="page-item"
+            th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+            th:classappend="${i == page.number} ? 'active'">
+            <a class="page-link"
+               th:href="@{/packages(page=${i}, q=${query}, sort=${sort})}"
+               th:text="${i + 1}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/packages(page=${page.number + 1}, q=${query}, sort=${sort})}">Next</a>
+        </li>
+    </ul>
+</nav>
+
+<nav th:fragment="destinationsPagination(page, category)"
+     th:if="${page.totalPages > 1}" aria-label="Destinations pagination" class="mt-4">
+    <ul class="pagination justify-content-center mb-0">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/destinations(page=${page.number - 1}, category=${category})}">Previous</a>
+        </li>
+        <li class="page-item"
+            th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+            th:classappend="${i == page.number} ? 'active'">
+            <a class="page-link"
+               th:href="@{/destinations(page=${i}, category=${category})}"
+               th:text="${i + 1}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/destinations(page=${page.number + 1}, category=${category})}">Next</a>
+        </li>
+    </ul>
+</nav>
+</body>
+</html>

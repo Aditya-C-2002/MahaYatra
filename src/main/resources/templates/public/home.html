@@ -7,45 +7,97 @@
 
 <!-- Hero Banner -->
 <header class="hero-section text-white d-flex align-items-center"
-        th:style="'background-image: linear-gradient(rgba(17,24,39,0.58), rgba(17,24,39,0.68)), url(' + @{/images/hero-maharashtra.jpg} + ');'">
+        th:style="'background-image: linear-gradient(rgba(17,24,39,0.55), rgba(17,24,39,0.68)), url(' + @{/images/hero-maharashtra.jpg} + ');'">
     <div class="container py-5">
         <div class="row">
             <div class="col-lg-8">
                 <span class="badge bg-saffron-soft text-uppercase tracking-wide mb-3 px-3 py-2">
-                    Maharashtra Travel &amp; Tour Platform
+                    Explore &middot; Discover &middot; Travel
                 </span>
                 <h1 class="display-4 fw-bold mb-3">
                     Discover <span class="text-saffron">Maharashtra</span> with MahaYatra
                 </h1>
                 <p class="lead text-light opacity-90 mb-4">
-                    A modern, database-driven, role-based travel and tour management platform built with
-                    Java 21, Spring Boot 4.2.0, Spring MVC, Thymeleaf, and MySQL 8.
+                    Curated hill station getaways, Konkan beaches, Maratha forts, UNESCO heritage caves,
+                    and spiritual circuits — all managed in one modern travel platform.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="#highlights" class="btn btn-saffron btn-lg px-4">Explore Highlights</a>
-                    <a href="#roadmap" class="btn btn-outline-light btn-lg px-4">View Build Roadmap</a>
+                    <a th:href="@{/packages}" class="btn btn-saffron btn-lg px-4">Browse Packages</a>
+                    <a th:href="@{/destinations}" class="btn btn-outline-light btn-lg px-4">Explore Destinations</a>
                 </div>
             </div>
         </div>
     </div>
 </header>
 
-<!-- Highlights Section -->
-<section id="highlights" class="py-5 bg-light">
+<!-- Featured Packages (Live from MySQL) -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+                <h2 class="fw-bold mb-1">Featured Tour Packages</h2>
+                <p class="text-muted mb-0">Handpicked journeys across Maharashtra.</p>
+            </div>
+            <a th:href="@{/packages}" class="btn btn-outline-saffron btn-sm px-3">View All Packages</a>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(featuredPackages)}">
+            <div class="col-md-6 col-lg-4" th:each="pkg : ${featuredPackages}">
+                <div class="card h-100 border-0 shadow-sm catalog-card overflow-hidden">
+                    <img th:src="@{${pkg.coverImageUrl}}" th:alt="${pkg.title}" class="card-img-cover">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-light text-dark border"
+                                  th:text="'From ' + ${pkg.departureCity}">From Pune</span>
+                            <span class="small text-muted fw-medium"
+                                  th:text="${pkg.durationDays} + 'D/' + ${pkg.durationNights} + 'N'">5D/4N</span>
+                        </div>
+                        <h5 class="card-title fw-semibold mb-2" th:text="${pkg.title}">Package Title</h5>
+                        <p class="card-text text-muted small mb-3 flex-grow-1" th:text="${pkg.summary}">Summary</p>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <div>
+                                <div class="price-strike"
+                                     th:text="'₹' + ${#numbers.formatDecimal(pkg.originalPrice, 0, 'COMMA', 0, 'POINT')}">₹21,000</div>
+                                <div class="fw-bold fs-5 text-dark"
+                                     th:text="'₹' + ${#numbers.formatDecimal(pkg.sellingPrice, 0, 'COMMA', 0, 'POINT')}">₹16,800</div>
+                            </div>
+                            <a th:href="@{/packages/{slug}(slug=${pkg.slug})}" class="btn btn-saffron btn-sm px-3">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why MahaYatra -->
+<section class="py-5 bg-light">
     <div class="container">
         <div class="text-center mb-5">
-            <h2 class="fw-bold">Platform Highlights</h2>
-            <p class="text-muted mb-0">Designed with clean layered architecture and security-first practices.</p>
+            <h2 class="fw-bold">Why Travel With MahaYatra</h2>
+            <p class="text-muted mb-0">Transparent itineraries, trusted planning, and dedicated support.</p>
         </div>
         <div class="row g-4">
             <div class="col-md-4">
                 <div class="card h-100 border-0 shadow-sm feature-card">
                     <div class="card-body p-4">
                         <div class="icon-circle mb-3">&#127956;</div>
-                        <h5 class="card-title fw-semibold">Curated Tours &amp; Destinations</h5>
-                        <p class="card-text text-muted mb-0">
-                            Explore Maharashtra hill stations, heritage caves, forts, temples, and Konkan beaches
-                            backed by MySQL 8 and versioned Flyway schemas.
+                        <h5 class="fw-semibold">Diverse Maharashtra Routes</h5>
+                        <p class="text-muted small mb-0">
+                            From Mahabaleshwar and Ratnagiri beaches to Ajanta, Ellora, Shirdi, and Sahyadri forts.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body p-4">
+                        <div class="icon-circle mb-3">&#128197;</div>
+                        <h5 class="fw-semibold">Clear Day-Wise Plans</h5>
+                        <p class="text-muted small mb-0">
+                            Every package clearly lists destinations, daily itineraries, inclusions, and draft notes.
                         </p>
                     </div>
                 </div>
@@ -54,48 +106,10 @@
                 <div class="card h-100 border-0 shadow-sm feature-card">
                     <div class="card-body p-4">
                         <div class="icon-circle mb-3">&#128274;</div>
-                        <h5 class="card-title fw-semibold">Role-Based Security</h5>
-                        <p class="card-text text-muted mb-0">
-                            Dedicated portals for Customers, Travel Agents, and Administrators secured with Spring
-                            Security, BCrypt password hashing, and CSRF protection.
+                        <h5 class="fw-semibold">Safe &amp; Transparent Pricing</h5>
+                        <p class="text-muted small mb-0">
+                            Server-side BigDecimal price calculations with zero hidden fees or card data storage.
                         </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm feature-card">
-                    <div class="card-body p-4">
-                        <div class="icon-circle mb-3">&#128179;</div>
-                        <h5 class="card-title fw-semibold">Safe Booking &amp; Payments</h5>
-                        <p class="card-text text-muted mb-0">
-                            Multi-step bookings with traveler lists, server-side BigDecimal pricing, date validation,
-                            and a payment gateway abstraction with zero card storage.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Milestone Status Section -->
-<section id="roadmap" class="py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-9">
-                <h2 class="fw-bold text-center mb-4">Development Roadmap</h2>
-                <div class="list-group shadow-sm">
-                    <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-                        <span><strong>Phase 1:</strong> Spring Boot 4.2.0 Scaffold &amp; Initial Homepage</span>
-                        <span class="badge bg-success rounded-pill">Done</span>
-                    </div>
-                    <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-                        <span><strong>Phase 2:</strong> MySQL 8 Configuration, Flyway Schema &amp; Domain Entities</span>
-                        <span class="badge bg-primary rounded-pill">In Progress</span>
-                    </div>
-                    <div class="list-group-item d-flex justify-content-between align-items-center py-3 text-muted">
-                        <span><strong>Phase 3–10:</strong> Public Pages, Security, Booking, Agent, Admin, Payments, Tests &amp; Deploy</span>
-                        <span class="badge bg-light text-dark border rounded-pill">Planned</span>
                     </div>
                 </div>
             </div>

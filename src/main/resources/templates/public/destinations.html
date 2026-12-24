@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<header class="page-banner text-white"
+        th:style="'background-image: linear-gradient(rgba(17,24,39,0.68), rgba(17,24,39,0.72)), url(' + @{/images/home-slide-3.jpg} + ');'">
+    <div class="container">
+        <h1 class="fw-bold mb-2">Maharashtra Destinations</h1>
+        <p class="text-light opacity-90 mb-0">Filter by hill stations, beaches, heritage caves, forts, and temples.</p>
+    </div>
+</header>
+
+<main class="container py-5">
+    <!-- Category Filter Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a th:href="@{/destinations}"
+           class="btn btn-sm"
+           th:classappend="${selectedCategory == null} ? 'btn-saffron' : 'btn-outline-secondary'">All</a>
+        <a th:each="cat : ${categories}"
+           th:href="@{/destinations(category=${cat})}"
+           class="btn btn-sm"
+           th:classappend="${selectedCategory == cat} ? 'btn-saffron' : 'btn-outline-secondary'"
+           th:text="${#strings.replace(cat.name(), '_', ' ')}">Category</a>
+    </div>
+
+    <div class="row g-4" th:if="${!destinationPage.empty}">
+        <div class="col-md-6 col-lg-4" th:each="dest : ${destinationPage.content}">
+            <div class="card h-100 border-0 shadow-sm catalog-card overflow-hidden">
+                <img th:src="@{${dest.imageUrl}}" th:alt="${dest.name}" class="card-img-cover">
+                <div class="card-body d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-light text-dark border"
+                              th:text="${#strings.replace(dest.category.name(), '_', ' ')}">Category</span>
+                        <span class="small text-muted" th:text="${dest.district}">District</span>
+                    </div>
+                    <h5 class="fw-semibold mb-2" th:text="${dest.name}">Destination</h5>
+                    <p class="small text-muted flex-grow-1 mb-3" th:text="${dest.shortDescription}">Short description</p>
+                    <a th:href="@{/destinations/{slug}(slug=${dest.slug})}" class="btn btn-outline-saffron btn-sm w-100">
+                        Explore Destination
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${destinationPage.empty}" class="card border-0 shadow-sm p-5 text-center">
+        <h5 class="fw-semibold mb-2">No destinations in this category yet</h5>
+        <div><a th:href="@{/destinations}" class="btn btn-saffron btn-sm">Show All Destinations</a></div>
+    </div>
+
+    <nav th:replace="~{fragments/pagination :: destinationsPagination(${destinationPage}, ${selectedCategory})}"></nav>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
