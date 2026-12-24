@@ -18,12 +18,12 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
                         // Public browsing pages, auth forms, static assets, and health endpoint
@@ -43,7 +43,8 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**",
                                 "/actuator/health",
-                                "/error"
+                                "/error",
+                                "/error/403"
                         ).permitAll()
 
                         // Role-protected portals

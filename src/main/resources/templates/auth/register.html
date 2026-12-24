@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="card border-0 shadow-sm p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <img th:src="@{/images/mahayatra-logo.png}" alt="MahaYatra" width="44" height="44" class="mb-2">
+                    <h3 class="fw-bold mb-1">Create Customer Account</h3>
+                    <p class="small text-muted mb-0">Join MahaYatra to book tours and manage your trips</p>
+                </div>
+
+                <form th:action="@{/register}" th:object="${registerForm}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="fullName" class="form-label fw-medium">Full Name *</label>
+                            <input type="text" id="fullName" th:field="*{fullName}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                                   placeholder="Your full name">
+                            <div class="invalid-feedback" th:errors="*{fullName}">Full name error</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="username" class="form-label fw-medium">Username *</label>
+                            <input type="text" id="username" th:field="*{username}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                                   placeholder="traveler_01">
+                            <div class="invalid-feedback" th:errors="*{username}">Username error</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label fw-medium">Phone (Optional)</label>
+                            <input type="text" id="phone" th:field="*{phone}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                                   placeholder="+91 9876543210">
+                            <div class="invalid-feedback" th:errors="*{phone}">Phone error</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="email" class="form-label fw-medium">Email Address *</label>
+                            <input type="email" id="email" th:field="*{email}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                   placeholder="you@example.com">
+                            <div class="invalid-feedback" th:errors="*{email}">Email error</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="password" class="form-label fw-medium">Password *</label>
+                            <input type="password" id="password" th:field="*{password}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                                   placeholder="Minimum 8 characters">
+                            <div class="invalid-feedback" th:errors="*{password}">Password error</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="confirmPassword" class="form-label fw-medium">Confirm Password *</label>
+                            <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                                   placeholder="Re-enter password">
+                            <div class="invalid-feedback" th:errors="*{confirmPassword}">Confirm error</div>
+                        </div>
+                        <div class="col-12 pt-2">
+                            <button type="submit" class="btn btn-saffron w-100 py-2">Create Account</button>
+                        </div>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+                <p class="small text-center text-muted mb-0">
+                    Already have an account?
+                    <a th:href="@{/login}" class="text-saffron fw-semibold text-decoration-none">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
