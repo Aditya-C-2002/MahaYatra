@@ -86,7 +86,24 @@
          <artifactId>flyway-mysql</artifactId>
      </dependency>
 
-     <!-- Note: Spring Security + Thymeleaf Security extras will be added in Phase 4. -->
+          <!-- Spring Security (authentication, BCrypt, CSRF & role-based access control) -->
+     <dependency>
+         <groupId>org.springframework.boot</groupId>
+         <artifactId>spring-boot-starter-security</artifactId>
+     </dependency>
+
+     <!-- Thymeleaf Security dialect (lets templates show/hide items by login & role) -->
+     <dependency>
+         <groupId>org.thymeleaf.extras</groupId>
+         <artifactId>thymeleaf-extras-springsecurity6</artifactId>
+     </dependency>
+
+     <!-- Spring Boot 4 Security testing utilities (@WithMockUser, csrf(), user()) -->
+     <dependency>
+         <groupId>org.springframework.boot</groupId>
+         <artifactId>spring-boot-starter-security-test</artifactId>
+         <scope>test</scope>
+     </dependency>
     </dependencies>
 
     <build>
