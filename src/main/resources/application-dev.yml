@@ -1,0 +1,31 @@
+# Development profile configuration
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/mahayatra_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      # Flyway creates/updates tables; Hibernate only validates that entities match the schema
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  thymeleaf:
+    cache: false
+
+logging:
+  level:
+    com.mahayatra: DEBUG
+    org.springframework.web: INFO
+    org.flywaydb: INFO

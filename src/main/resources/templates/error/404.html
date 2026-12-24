@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('404 Page Not Found — MahaYatra')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container text-center my-auto py-5">
+    <h1 class="display-1 fw-bold text-saffron">404</h1>
+    <h2 class="fw-semibold mb-3">Page Not Found</h2>
+    <p class="text-muted mb-4">The destination or page you are looking for could not be found.</p>
+    <a th:href="@{/}" class="btn btn-saffron px-4">Return Home</a>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

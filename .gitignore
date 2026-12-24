@@ -1,0 +1,31 @@
+# Maven / Build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Secrets & local environment files
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Local-only reference & planning notes (not part of the repository)
+reference/
+docs/project-analysis.md
+docs/page-migration.md

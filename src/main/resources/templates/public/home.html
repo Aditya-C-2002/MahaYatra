@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<!-- Hero Banner -->
+<header class="hero-section text-white d-flex align-items-center"
+        th:style="'background-image: linear-gradient(rgba(17,24,39,0.58), rgba(17,24,39,0.68)), url(' + @{/images/hero-maharashtra.jpg} + ');'">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <span class="badge bg-saffron-soft text-uppercase tracking-wide mb-3 px-3 py-2">
+                    Maharashtra Travel &amp; Tour Platform
+                </span>
+                <h1 class="display-4 fw-bold mb-3">
+                    Discover <span class="text-saffron">Maharashtra</span> with MahaYatra
+                </h1>
+                <p class="lead text-light opacity-90 mb-4">
+                    A modern, database-driven, role-based travel and tour management platform built with
+                    Java 21, Spring Boot 4.2.0, Spring MVC, Thymeleaf, and MySQL 8.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#highlights" class="btn btn-saffron btn-lg px-4">Explore Highlights</a>
+                    <a href="#roadmap" class="btn btn-outline-light btn-lg px-4">View Build Roadmap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Highlights Section -->
+<section id="highlights" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Platform Highlights</h2>
+            <p class="text-muted mb-0">Designed with clean layered architecture and security-first practices.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body p-4">
+                        <div class="icon-circle mb-3">&#127956;</div>
+                        <h5 class="card-title fw-semibold">Curated Tours &amp; Destinations</h5>
+                        <p class="card-text text-muted mb-0">
+                            Explore Maharashtra hill stations, heritage caves, forts, temples, and Konkan beaches
+                            backed by MySQL 8 and versioned Flyway schemas.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body p-4">
+                        <div class="icon-circle mb-3">&#128274;</div>
+                        <h5 class="card-title fw-semibold">Role-Based Security</h5>
+                        <p class="card-text text-muted mb-0">
+                            Dedicated portals for Customers, Travel Agents, and Administrators secured with Spring
+                            Security, BCrypt password hashing, and CSRF protection.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm feature-card">
+                    <div class="card-body p-4">
+                        <div class="icon-circle mb-3">&#128179;</div>
+                        <h5 class="card-title fw-semibold">Safe Booking &amp; Payments</h5>
+                        <p class="card-text text-muted mb-0">
+                            Multi-step bookings with traveler lists, server-side BigDecimal pricing, date validation,
+                            and a payment gateway abstraction with zero card storage.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Milestone Status Section -->
+<section id="roadmap" class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <h2 class="fw-bold text-center mb-4">Development Roadmap</h2>
+                <div class="list-group shadow-sm">
+                    <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span><strong>Phase 1:</strong> Spring Boot 4.2.0 Scaffold &amp; Initial Homepage</span>
+                        <span class="badge bg-success rounded-pill">Done</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span><strong>Phase 2:</strong> MySQL 8 Configuration, Flyway Schema &amp; Domain Entities</span>
+                        <span class="badge bg-primary rounded-pill">In Progress</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center py-3 text-muted">
+                        <span><strong>Phase 3–10:</strong> Public Pages, Security, Booking, Agent, Admin, Payments, Tests &amp; Deploy</span>
+                        <span class="badge bg-light text-dark border rounded-pill">Planned</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="my-footer text-light py-4 mt-auto">
+    <div class="container">
+        <div class="row gy-3 align-items-center">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <img th:src="@{/images/mahayatra-logo.png}" alt="MahaYatra" width="28" height="28">
+                    <span class="fw-semibold fs-5">Maha<span class="text-saffron">Yatra</span></span>
+                </div>
+                <p class="small text-secondary mb-0">
+                    Maharashtra Travel &amp; Tour Management Platform &mdash; Built with Java 21 &amp; Spring Boot 4.2.0.
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end small text-secondary">
+                &copy; 2026 MahaYatra &middot; All rights reserved
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

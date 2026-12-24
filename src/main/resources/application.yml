@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: mahayatra
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  thymeleaf:
+    encoding: UTF-8
+    mode: HTML
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
