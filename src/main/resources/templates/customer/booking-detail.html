@@ -78,9 +78,11 @@
                     </li>
                 </ul>
 
-                <div class="alert alert-light border small text-muted mb-0"
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-3"
                      th:if="${booking.bookingStatus.name() == 'PENDING_PAYMENT'}">
-                    Payment gateway checkout will be connected in the upcoming <strong>Payments</strong> milestone.
+                    <span class="small text-muted">Complete payment through our safe mock gateway (no card/CVV collected).</span>
+                    <a th:href="@{/customer/payments/{ref}(ref=${booking.bookingReference})}"
+                       class="btn btn-saffron px-4">Proceed to Payment</a>
                 </div>
             </div>
 

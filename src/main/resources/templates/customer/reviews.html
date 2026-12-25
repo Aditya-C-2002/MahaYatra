@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: customerSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h4 class="fw-bold mb-3">Submit a Tour Review</h4>
+                <form th:action="@{/customer/reviews}" th:object="${reviewForm}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label small fw-medium">Tour Package *</label>
+                            <select th:field="*{packageId}" class="form-select" th:classappend="${#fields.hasErrors('packageId')} ? 'is-invalid'">
+                                <option value="">Select package...</option>
+                                <option th:each="p : ${packages}" th:value="${p.id}" th:text="${p.title}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{packageId}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">Rating *</label>
+                            <select th:field="*{rating}" class="form-select">
+                                <option value="5">5 - Excellent</option>
+                                <option value="4">4 - Very Good</option>
+                                <option value="3">3 - Good</option>
+                                <option value="2">2 - Fair</option>
+                                <option value="1">1 - Poor</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-medium">Title (Optional)</label>
+                            <input type="text" th:field="*{title}" class="form-control" placeholder="Memorable Sahyadri & Konkan trip!">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-medium">Comment *</label>
+                            <textarea rows="3" th:field="*{comment}" class="form-control" th:classappend="${#fields.hasErrors('comment')} ? 'is-invalid'" placeholder="Share your experience..."></textarea>
+                            <div class="invalid-feedback" th:errors="*{comment}"></div>
+                        </div>
+                        <div class="col-12 text-end"><button type="submit" class="btn btn-saffron px-4">Submit Review</button></div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card border-0 shadow-sm p-4">
+                <h5 class="fw-semibold mb-3">My Submitted Reviews</h5>
+                <div th:if="${#lists.isEmpty(reviews)}" class="small text-muted">You haven't submitted any reviews yet.</div>
+                <div th:each="r : ${reviews}" class="border rounded p-3 mb-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong th:text="${r.tourPackage.title}"></strong>
+                        <span class="badge bg-light text-dark border" th:text="${r.status}">PENDING</span>
+                    </div>
+                    <div class="small text-saffron fw-semibold mb-1" th:text="${r.rating} + ' / 5'"></div>
+                    <div class="small fw-medium" th:if="${r.title}" th:text="${r.title}"></div>
+                    <p class="small text-muted mb-0" th:text="${r.comment}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

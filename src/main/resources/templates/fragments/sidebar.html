@@ -11,6 +11,12 @@
         <a class="nav-link" sec:authorize="hasRole('CUSTOMER')"
            th:classappend="${activeSide == 'bookings'} ? 'active' : 'text-dark'"
            th:href="@{/customer/bookings}">My Bookings</a>
+        <a class="nav-link" sec:authorize="hasRole('CUSTOMER')"
+           th:classappend="${activeSide == 'payments'} ? 'active' : 'text-dark'"
+           th:href="@{/customer/payments}">Payment History</a>
+        <a class="nav-link" sec:authorize="hasRole('CUSTOMER')"
+           th:classappend="${activeSide == 'reviews'} ? 'active' : 'text-dark'"
+           th:href="@{/customer/reviews}">My Reviews</a>
         <a class="nav-link"
            th:classappend="${activeSide == 'profile'} ? 'active' : 'text-dark'"
            th:href="@{/account/profile}">My Profile</a>

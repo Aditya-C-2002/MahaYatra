@@ -23,5 +23,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     long countByStatus(ReviewStatus status);
 
+    @Query("SELECT r FROM Review r JOIN FETCH r.tourPackage WHERE r.user.id = :userId ORDER BY r.createdAt DESC")
+    List<Review> findByUserIdWithPackage(@Param("userId") Long userId);
+
     List<Review> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card border-0 shadow-sm p-4 p-md-5 text-center">
+                <div class="mb-3">
+                    <span th:if="${payment.status.name() == 'SUCCESS'}" class="badge bg-success px-4 py-2 fs-6">Payment Verified &amp; Confirmed</span>
+                    <span th:if="${payment.status.name() != 'SUCCESS'}" class="badge bg-danger px-4 py-2 fs-6">Payment Failed</span>
+                </div>
+                <h3 class="fw-bold mb-2" th:text="${payment.status.name() == 'SUCCESS' ? 'Your Trip Is Confirmed!' : 'Payment Was Not Completed'}"></h3>
+                <p class="text-muted small mb-4" th:if="${payment.failureReason}" th:text="${payment.failureReason}"></p>
+
+                <dl class="row text-start small bg-light rounded p-3 mb-4">
+                    <dt class="col-5 text-muted">Transaction Ref</dt><dd class="col-7 fw-medium" th:text="${payment.transactionRef}"></dd>
+                    <dt class="col-5 text-muted">Booking Ref</dt><dd class="col-7 fw-medium" th:text="${booking.bookingReference}"></dd>
+                    <dt class="col-5 text-muted">Gateway</dt><dd class="col-7" th:text="${payment.gatewayName}"></dd>
+                    <dt class="col-5 text-muted">Amount</dt><dd class="col-7 fw-bold">₹<span th:text="${#numbers.formatDecimal(payment.amount, 0, 'COMMA', 0, 'POINT')}"></span></dd>
+                    <dt class="col-5 text-muted">Booking Status</dt><dd class="col-7 mb-0" th:text="${booking.bookingStatus}"></dd>
+                </dl>
+
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                    <a th:href="@{/customer/bookings/{ref}(ref=${booking.bookingReference})}" class="btn btn-saffron px-4">View Booking</a>
+                    <a th:if="${payment.status.name() != 'SUCCESS'}" th:href="@{/customer/payments/{ref}(ref=${booking.bookingReference})}" class="btn btn-outline-danger px-4">Retry Payment</a>
+                    <a th:href="@{/customer/payments}" class="btn btn-outline-secondary px-4">Payment History</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
