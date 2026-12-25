@@ -6,18 +6,59 @@
     <div class="small text-uppercase text-muted fw-semibold px-2 mb-2">My Account</div>
     <nav class="nav nav-pills flex-column gap-1">
         <a class="nav-link" sec:authorize="hasRole('CUSTOMER')"
-           th:classappend="${activeSide == 'dashboard'} ? 'active bg-saffron-soft' : 'text-dark'"
+           th:classappend="${activeSide == 'dashboard'} ? 'active' : 'text-dark'"
            th:href="@{/customer/dashboard}">Dashboard</a>
         <a class="nav-link" sec:authorize="hasRole('CUSTOMER')"
-           th:classappend="${activeSide == 'bookings'} ? 'active bg-saffron-soft' : 'text-dark'"
+           th:classappend="${activeSide == 'bookings'} ? 'active' : 'text-dark'"
            th:href="@{/customer/bookings}">My Bookings</a>
         <a class="nav-link"
-           th:classappend="${activeSide == 'profile'} ? 'active bg-saffron-soft' : 'text-dark'"
+           th:classappend="${activeSide == 'profile'} ? 'active' : 'text-dark'"
            th:href="@{/account/profile}">My Profile</a>
         <a class="nav-link"
-           th:classappend="${activeSide == 'password'} ? 'active bg-saffron-soft' : 'text-dark'"
+           th:classappend="${activeSide == 'password'} ? 'active' : 'text-dark'"
            th:href="@{/account/change-password}">Change Password</a>
         <a class="nav-link text-dark" th:href="@{/packages}">Browse Packages</a>
+    </nav>
+</aside>
+
+<aside th:fragment="agentSidebar(activeSide)" class="card border-0 shadow-sm p-3">
+    <div class="small text-uppercase text-muted fw-semibold px-2 mb-2">Travel Agent</div>
+    <nav class="nav nav-pills flex-column gap-1">
+        <a class="nav-link" th:classappend="${activeSide == 'dashboard'} ? 'active' : 'text-dark'"
+           th:href="@{/agent/dashboard}">Dashboard</a>
+        <a class="nav-link" th:classappend="${activeSide == 'packages'} ? 'active' : 'text-dark'"
+           th:href="@{/agent/packages}">Packages &amp; Itineraries</a>
+        <a class="nav-link" th:classappend="${activeSide == 'destinations'} ? 'active' : 'text-dark'"
+           th:href="@{/agent/destinations}">Destinations</a>
+        <a class="nav-link" th:classappend="${activeSide == 'bookings'} ? 'active' : 'text-dark'"
+           th:href="@{/agent/bookings}">Bookings</a>
+        <a class="nav-link" th:classappend="${activeSide == 'inquiries'} ? 'active' : 'text-dark'"
+           th:href="@{/agent/inquiries}">Customer Inquiries</a>
+        <hr class="my-2">
+        <a class="nav-link text-dark" th:href="@{/account/profile}">My Profile</a>
+        <a class="nav-link text-dark" th:href="@{/}">View Public Site</a>
+    </nav>
+</aside>
+
+<aside th:fragment="adminSidebar(activeSide)" class="card border-0 shadow-sm p-3">
+    <div class="small text-uppercase text-muted fw-semibold px-2 mb-2">Administration</div>
+    <nav class="nav nav-pills flex-column gap-1">
+        <a class="nav-link" th:classappend="${activeSide == 'dashboard'} ? 'active' : 'text-dark'"
+           th:href="@{/admin/dashboard}">Dashboard</a>
+        <a class="nav-link" th:classappend="${activeSide == 'users'} ? 'active' : 'text-dark'"
+           th:href="@{/admin/users}">Users &amp; Roles</a>
+        <a class="nav-link" th:classappend="${activeSide == 'bookings'} ? 'active' : 'text-dark'"
+           th:href="@{/admin/bookings}">All Bookings</a>
+        <a class="nav-link" th:classappend="${activeSide == 'payments'} ? 'active' : 'text-dark'"
+           th:href="@{/admin/payments}">Payments</a>
+        <a class="nav-link" th:classappend="${activeSide == 'reviews'} ? 'active' : 'text-dark'"
+           th:href="@{/admin/reviews}">Reviews</a>
+        <a class="nav-link" th:classappend="${activeSide == 'reports'} ? 'active' : 'text-dark'"
+           th:href="@{/admin/reports}">Reports</a>
+        <hr class="my-2">
+        <a class="nav-link text-dark" th:href="@{/agent/packages}">Manage Packages</a>
+        <a class="nav-link text-dark" th:href="@{/agent/destinations}">Manage Destinations</a>
+        <a class="nav-link text-dark" th:href="@{/agent/inquiries}">Manage Inquiries</a>
     </nav>
 </aside>
 </body>

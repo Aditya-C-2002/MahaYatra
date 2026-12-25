@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: agentSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <h2 class="fw-bold mb-1">Travel Agent Dashboard</h2>
+            <p class="text-muted small mb-4">Manage tours, itineraries, customer bookings, and inquiries.</p>
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Packages</div><div class="fs-3 fw-bold" th:text="${packageCount}">0</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Destinations</div><div class="fs-3 fw-bold" th:text="${destinationCount}">0</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Bookings</div><div class="fs-3 fw-bold text-saffron" th:text="${bookingCount}">0</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">New Inquiries</div><div class="fs-3 fw-bold text-primary" th:text="${openInquiryCount}">0</div></div></div>
+            </div>
+            <div class="card border-0 shadow-sm p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-semibold mb-0">Recent Bookings</h5>
+                    <a th:href="@{/agent/bookings}" class="btn btn-outline-saffron btn-sm">View All</a>
+                </div>
+                <div th:if="${#lists.isEmpty(recentBookings)}" class="text-muted small">No bookings yet.</div>
+                <div class="table-responsive" th:if="${!#lists.isEmpty(recentBookings)}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th>Ref</th><th>Customer</th><th>Package</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="b : ${recentBookings}">
+                            <td class="fw-medium" th:text="${b.bookingReference}">MY-000</td>
+                            <td class="small" th:text="${b.user.fullName}">Customer</td>
+                            <td class="small" th:text="${b.tourPackage.title}">Pkg</td>
+                            <td><span class="badge bg-light text-dark border" th:text="${b.bookingStatus}">STATUS</span></td>
+                            <td class="text-end"><a th:href="@{/agent/bookings/{ref}(ref=${b.bookingReference})}" class="btn btn-sm btn-outline-saffron">Open</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

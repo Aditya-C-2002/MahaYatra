@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: agentSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h4 class="fw-bold mb-3">Destinations</h4>
+                <div class="table-responsive mb-4">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th>Name</th><th>District</th><th>Category</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${destinations}">
+                            <td class="fw-medium small" th:text="${d.name}">Name</td>
+                            <td class="small text-muted" th:text="${d.district}">District</td>
+                            <td><span class="badge bg-light text-dark border" th:text="${d.category}">CAT</span></td>
+                            <td><span class="badge" th:classappend="${d.active} ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'" th:text="${d.active ? 'Active' : 'Inactive'}">Active</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <form th:action="@{/agent/destinations}" th:object="${destForm}" method="post" class="border-top pt-4">
+                    <h6 class="fw-semibold mb-3">Add New Destination</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label small">Name *</label><input type="text" th:field="*{name}" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label small">Slug *</label><input type="text" th:field="*{slug}" class="form-control" placeholder="lonavala" required></div>
+                        <div class="col-md-4"><label class="form-label small">District *</label><input type="text" th:field="*{district}" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label small">Category *</label><select th:field="*{category}" class="form-select"><option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option></select></div>
+                        <div class="col-md-4"><label class="form-label small">Region</label><input type="text" th:field="*{region}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small">Best Season</label><input type="text" th:field="*{bestSeason}" class="form-control"></div>
+                        <div class="col-12"><label class="form-label small">Short Description *</label><input type="text" th:field="*{shortDescription}" class="form-control" required></div>
+                        <div class="col-12 text-end"><button type="submit" class="btn btn-saffron px-4">Add Destination</button></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

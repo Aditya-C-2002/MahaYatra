@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: agentSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="card border-0 shadow-sm p-4">
+                <h4 class="fw-bold mb-3">Customer Inquiries</h4>
+                <div th:if="${inquiryPage.empty}" class="text-muted small">No inquiries yet.</div>
+                <div th:each="inq : ${inquiryPage.content}" class="border rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <div><strong th:text="${inq.subject}">Subject</strong> <span class="small text-muted" th:text="'— ' + ${inq.name} + ' (' + ${inq.email} + ')'"></span></div>
+                        <span class="badge bg-light text-dark border" th:text="${inq.status}">NEW</span>
+                    </div>
+                    <p class="small text-muted mb-2" th:text="${inq.message}">Message</p>
+                    <form th:action="@{/agent/inquiries/{id}(id=${inq.id})}" method="post" class="row g-2 align-items-center">
+                        <div class="col-md-3">
+                            <select name="status" class="form-select form-select-sm">
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == inq.status}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-7"><input type="text" name="responseNotes" th:value="${inq.responseNotes}" class="form-control form-control-sm" placeholder="Agent response notes..."></div>
+                        <div class="col-md-2"><button type="submit" class="btn btn-saffron btn-sm w-100">Save</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -52,6 +52,14 @@
                     <a class="btn btn-outline-saffron btn-sm px-3"
                        th:href="@{/customer/dashboard}">Dashboard</a>
                 </li>
+                <li class="nav-item ms-lg-2" sec:authorize="hasRole('TRAVEL_AGENT')">
+                    <a class="btn btn-outline-saffron btn-sm px-3"
+                       th:href="@{/agent/dashboard}">Agent Portal</a>
+                </li>
+                <li class="nav-item ms-lg-2" sec:authorize="hasRole('ADMIN')">
+                    <a class="btn btn-outline-saffron btn-sm px-3"
+                       th:href="@{/admin/dashboard}">Admin Portal</a>
+                </li>
                 <li class="nav-item" sec:authorize="isAuthenticated()">
                     <a class="nav-link small fw-medium text-dark"
                        th:href="@{/account/profile}"

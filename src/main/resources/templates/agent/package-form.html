@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: agentSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm p-4">
+                <h4 class="fw-bold mb-4" th:text="${editingId == null ? 'Create Tour Package' : 'Edit Tour Package'}">Package Form</h4>
+                <form th:action="${editingId == null} ? @{/agent/packages} : @{/agent/packages/{id}(id=${editingId})}"
+                      th:object="${tourPackageForm}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label small fw-medium">Title *</label><input type="text" th:field="*{title}" class="form-control" th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{title}"></div></div>
+                        <div class="col-md-6"><label class="form-label small fw-medium">URL Slug *</label><input type="text" th:field="*{slug}" class="form-control" placeholder="lonavala-weekend-tour" th:classappend="${#fields.hasErrors('slug')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{slug}"></div></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Departure City *</label><input type="text" th:field="*{departureCity}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Days *</label><input type="number" min="1" th:field="*{durationDays}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Nights *</label><input type="number" min="0" th:field="*{durationNights}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Original Price (₹) *</label><input type="number" step="0.01" th:field="*{originalPrice}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Selling Price (₹) *</label><input type="number" step="0.01" th:field="*{sellingPrice}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Child Price (₹) *</label><input type="number" step="0.01" th:field="*{childPrice}" class="form-control"></div>
+                        <div class="col-12"><label class="form-label small fw-medium">Summary *</label><input type="text" th:field="*{summary}" class="form-control"></div>
+                        <div class="col-12"><label class="form-label small fw-medium">Description</label><textarea rows="3" th:field="*{description}" class="form-control"></textarea></div>
+                        <div class="col-md-6"><label class="form-label small fw-medium">Inclusions</label><textarea rows="2" th:field="*{inclusions}" class="form-control"></textarea></div>
+                        <div class="col-md-6"><label class="form-label small fw-medium">Exclusions</label><textarea rows="2" th:field="*{exclusions}" class="form-control"></textarea></div>
+                        <div class="col-md-6"><label class="form-label small fw-medium">Cover Image Path</label><input type="text" th:field="*{coverImageUrl}" class="form-control"></div>
+                        <div class="col-md-6 d-flex align-items-end gap-3 pb-2">
+                            <div class="form-check"><input class="form-check-input" type="checkbox" th:field="*{featured}"><label class="form-check-label small">Featured</label></div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" th:field="*{dataVerified}"><label class="form-check-label small">Verified</label></div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" th:field="*{active}"><label class="form-check-label small">Active</label></div>
+                        </div>
+                        <div class="col-12 pt-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-saffron px-4">Save Package</button>
+                            <a th:href="@{/agent/packages}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: agentSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div><h4 class="fw-bold mb-0" th:text="${booking.bookingReference}">MY-000</h4><p class="small text-muted mb-0" th:text="${booking.tourPackage.title}">Pkg</p></div>
+                    <span class="badge bg-saffron-soft px-3 py-2" th:text="${booking.bookingStatus}">STATUS</span>
+                </div>
+                <div class="row g-3 small mb-3">
+                    <div class="col-md-4"><strong>Customer:</strong><br><span th:text="${booking.user.fullName}">Name</span></div>
+                    <div class="col-md-4"><strong>Email:</strong><br><span th:text="${booking.user.email}">Email</span></div>
+                    <div class="col-md-4"><strong>Phone:</strong><br><span th:text="${booking.user.phone ?: '-'}">-</span></div>
+                    <div class="col-md-4"><strong>Dates:</strong><br><span th:text="${booking.travelStartDate} + ' to ' + ${booking.travelEndDate}">Dates</span></div>
+                    <div class="col-md-4"><strong>Counts:</strong><br><span th:text="${booking.adultCount} + 'A / ' + ${booking.childCount} + 'C'"></span></div>
+                    <div class="col-md-4"><strong>Total:</strong><br>₹<span th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')}">0</span></div>
+                </div>
+                <h6 class="fw-semibold mt-3">Travelers</h6>
+                <ul class="list-group mb-4">
+                    <li class="list-group-item small d-flex justify-content-between" th:each="g : ${guests}">
+                        <span th:text="${g.fullName} + ' (Age ' + ${g.age} + ')'"></span>
+                        <span class="text-muted" th:text="${g.guestType} + (${g.idProofType != null ? ' · ' + g.idProofType + ' XXXX-' + g.idProofLast4 : ''})"></span>
+                    </li>
+                </ul>
+                <form th:action="@{/agent/bookings/{ref}/status(ref=${booking.bookingReference})}" method="post" class="d-flex gap-2 align-items-center">
+                    <select name="status" class="form-select form-select-sm w-auto">
+                        <option value="CONFIRMED" th:selected="${booking.bookingStatus.name() == 'CONFIRMED'}">CONFIRMED</option>
+                        <option value="IN_PROGRESS" th:selected="${booking.bookingStatus.name() == 'IN_PROGRESS'}">IN_PROGRESS</option>
+                        <option value="COMPLETED" th:selected="${booking.bookingStatus.name() == 'COMPLETED'}">COMPLETED</option>
+                    </select>
+                    <button type="submit" class="btn btn-saffron btn-sm px-3">Update Status</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
