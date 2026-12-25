@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: adminSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="card border-0 shadow-sm p-4">
+                <h4 class="fw-bold mb-3">All Bookings &amp; Cancellations</h4>
+                <div th:if="${bookingPage.empty}" class="small text-muted">No bookings yet.</div>
+                <div class="table-responsive" th:if="${!bookingPage.empty}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th>Ref</th><th>Customer</th><th>Package</th><th>Total</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="b : ${bookingPage.content}">
+                            <td class="fw-medium small" th:text="${b.bookingReference}"></td>
+                            <td class="small" th:text="${b.user.fullName}"></td>
+                            <td class="small" th:text="${b.tourPackage.title}"></td>
+                            <td class="small fw-medium" th:text="'₹' + ${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                            <td>
+                                <span class="badge bg-light text-dark border" th:text="${b.bookingStatus}"></span>
+                                <div th:if="${b.cancellationReason}" class="small text-danger mt-1" th:text="${b.cancellationReason}"></div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <div th:if="${b.bookingStatus.name() == 'CANCELLATION_REQUESTED'}" class="d-flex justify-content-end gap-1">
+                                    <form th:action="@{/admin/bookings/{ref}/cancellation(ref=${b.bookingReference})}" method="post">
+                                        <input type="hidden" name="decision" value="approve">
+                                        <button type="submit" class="btn btn-danger btn-sm">Approve</button>
+                                    </form>
+                                    <form th:action="@{/admin/bookings/{ref}/cancellation(ref=${b.bookingReference})}" method="post">
+                                        <input type="hidden" name="decision" value="reject">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm">Reject</button>
+                                    </form>
+                                </div>
+                                <a th:if="${b.bookingStatus.name() != 'CANCELLATION_REQUESTED'}"
+                                   th:href="@{/agent/bookings/{ref}(ref=${b.bookingReference})}" class="btn btn-outline-saffron btn-sm">Open</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

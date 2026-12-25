@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: adminSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+            <p class="text-muted small mb-4">Platform overview, role management, cancellations, payments, and moderation.</p>
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Users</div><div class="fs-3 fw-bold" th:text="${userCount}">0</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Packages</div><div class="fs-3 fw-bold" th:text="${packageCount}">0</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Bookings</div><div class="fs-3 fw-bold text-saffron" th:text="${bookingCount}">0</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Cancel Requests</div><div class="fs-3 fw-bold text-danger" th:text="${cancelReqCount}">0</div></div></div>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Destinations</div><div class="fs-4 fw-bold" th:text="${destinationCount}">0</div></div></div>
+                <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">Pending Reviews</div><div class="fs-4 fw-bold text-warning" th:text="${pendingReviewCount}">0</div></div></div>
+                <div class="col-md-4"><div class="card border-0 shadow-sm p-3"><div class="small text-muted">New Inquiries</div><div class="fs-4 fw-bold text-primary" th:text="${newInquiryCount}">0</div></div></div>
+            </div>
+            <div class="card border-0 shadow-sm p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-semibold mb-0">Recent Bookings</h5>
+                    <a th:href="@{/admin/bookings}" class="btn btn-outline-saffron btn-sm">Manage All</a>
+                </div>
+                <div th:if="${#lists.isEmpty(recentBookings)}" class="small text-muted">No bookings yet.</div>
+                <div class="table-responsive" th:if="${!#lists.isEmpty(recentBookings)}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th>Ref</th><th>Customer</th><th>Package</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+                        <tbody>
+                        <tr th:each="b : ${recentBookings}">
+                            <td class="fw-medium small" th:text="${b.bookingReference}"></td>
+                            <td class="small" th:text="${b.user.fullName}"></td>
+                            <td class="small" th:text="${b.tourPackage.title}"></td>
+                            <td><span class="badge bg-light text-dark border" th:text="${b.bookingStatus}"></span></td>
+                            <td class="text-end small fw-medium" th:text="'₹' + ${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

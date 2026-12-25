@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: adminSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h4 class="fw-bold mb-3">Summary Reports</h4>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4"><div class="bg-light rounded p-3"><div class="small text-muted">Total Users</div><div class="fs-3 fw-bold" th:text="${totalUsers}">0</div></div></div>
+                    <div class="col-md-4"><div class="bg-light rounded p-3"><div class="small text-muted">Total Bookings</div><div class="fs-3 fw-bold" th:text="${totalBookings}">0</div></div></div>
+                    <div class="col-md-4"><div class="bg-light rounded p-3"><div class="small text-muted">Confirmed Revenue</div><div class="fs-3 fw-bold text-success" th:text="'₹' + ${#numbers.formatDecimal(confirmedRevenue, 0, 'COMMA', 0, 'POINT')}">₹0</div></div></div>
+                </div>
+                <h6 class="fw-semibold mb-2">Bookings by Status</h6>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                    <tr th:each="entry : ${statusCounts}">
+                        <td class="small fw-medium" th:text="${#strings.replace(entry.key.name(), '_', ' ')}"></td>
+                        <td class="text-end small fw-bold" th:text="${entry.value}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

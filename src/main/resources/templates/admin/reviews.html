@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: adminSidebar(${activeSide})}"></aside></div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="card border-0 shadow-sm p-4">
+                <h4 class="fw-bold mb-3">Review Moderation</h4>
+                <div th:if="${reviewPage.empty}" class="small text-muted">No traveler reviews submitted yet.</div>
+                <div th:each="r : ${reviewPage.content}" class="border rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <div>
+                            <strong th:text="${r.tourPackage.title}"></strong>
+                            <span class="small text-muted" th:text="' · by ' + ${r.user.fullName} + ' · ' + ${r.rating} + '/5'"></span>
+                        </div>
+                        <span class="badge bg-light text-dark border" th:text="${r.status}"></span>
+                    </div>
+                    <div class="fw-medium small" th:if="${r.title}" th:text="${r.title}"></div>
+                    <p class="small text-muted mb-2" th:text="${r.comment}"></p>
+                    <div class="d-flex gap-2">
+                        <form th:action="@{/admin/reviews/{id}/status(id=${r.id})}" method="post">
+                            <input type="hidden" name="status" value="APPROVED">
+                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                        <form th:action="@{/admin/reviews/{id}/status(id=${r.id})}" method="post">
+                            <input type="hidden" name="status" value="REJECTED">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
