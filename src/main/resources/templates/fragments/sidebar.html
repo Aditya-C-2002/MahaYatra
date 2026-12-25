@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<aside th:fragment="customerSidebar(activeSide)" class="card border-0 shadow-sm p-3">
+    <div class="small text-uppercase text-muted fw-semibold px-2 mb-2">My Account</div>
+    <nav class="nav nav-pills flex-column gap-1">
+        <a class="nav-link" sec:authorize="hasRole('CUSTOMER')"
+           th:classappend="${activeSide == 'dashboard'} ? 'active bg-saffron-soft' : 'text-dark'"
+           th:href="@{/customer/dashboard}">Dashboard</a>
+        <a class="nav-link"
+           th:classappend="${activeSide == 'profile'} ? 'active bg-saffron-soft' : 'text-dark'"
+           th:href="@{/account/profile}">My Profile</a>
+        <a class="nav-link"
+           th:classappend="${activeSide == 'password'} ? 'active bg-saffron-soft' : 'text-dark'"
+           th:href="@{/account/change-password}">Change Password</a>
+        <a class="nav-link text-dark" th:href="@{/packages}">Browse Packages</a>
+    </nav>
+</aside>
+</body>
+</html>

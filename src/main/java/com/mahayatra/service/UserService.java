@@ -1,9 +1,11 @@
 package com.mahayatra.service;
 
+import com.mahayatra.dto.ProfileUpdateForm;
 import com.mahayatra.dto.RegisterForm;
 import com.mahayatra.entity.Role;
 import com.mahayatra.entity.User;
 import com.mahayatra.enums.RoleName;
+import com.mahayatra.exception.ResourceNotFoundException;
 import com.mahayatra.repository.RoleRepository;
 import com.mahayatra.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Set;
 
 /**
- * Handles user registration and account queries.
+ * Handles user registration, profile updates, and password management.
  */
 @Service
 public class UserService {
@@ -38,6 +40,12 @@ public class UserService {
         return userRepository.existsByUsername(username.trim().toLowerCase());
     }
 
+    @Transactional(readOnly = true)
+    public User getById(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
     @Transactional
     public User registerCustomer(RegisterForm form) {
         String normalizedEmail = form.getEmail().trim().toLowerCase();
@@ -57,10 +65,34 @@ public class UserService {
         user.setFullName(form.getFullName().trim());
         user.setUsername(normalizedUsername);
         user.setEmail(normalizedEmail);
-        user.setPhone(form.getPhone() == null || form.getPhone().isBlank() ? null : form.getPhone().trim());
+        user.setPhone(normalizeOptional(form.getPhone()));
         user.setPasswordHash(passwordEncoder.encode(form.getPassword()));
         user.setEnabled(true);
         user.setRoles(Set.of(customerRole));
         return userRepository.save(user);
+    }
+
+    @Transactional
+    public User updateProfile(Long userId, ProfileUpdateForm form) {
+        User user = getById(userId);
+        user.setFullName(form.getFullName().trim());
+        user.setPhone(normalizeOptional(form.getPhone()));
+        user.setAddress(normalizeOptional(form.getAddress()));
+        return userRepository.save(user);
+    }
+
+    @Transactional
+    public boolean changePassword(Long userId, String currentPassword, String newPassword) {
+        User user = getById(userId);
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            return false;
+        }
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        return true;
+    }
+
+    private String normalizeOptional(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 }
