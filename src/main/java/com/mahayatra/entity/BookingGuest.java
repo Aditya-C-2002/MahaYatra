@@ -45,6 +45,9 @@ public class BookingGuest {
     @Column(name = "id_proof_type", length = 40)
     private String idProofType;
 
+    @Column(name = "id_proof_last4", length = 4)
+    private String idProofLast4;
+
     public BookingGuest() {
     }
 
@@ -102,5 +105,13 @@ public class BookingGuest {
 
     public void setIdProofType(String idProofType) {
         this.idProofType = idProofType;
+    }
+
+    public String getIdProofLast4() {
+        return idProofLast4;
+    }
+
+    public void setIdProofLast4(String idProofLast4) {
+        this.idProofLast4 = idProofLast4;
     }
 }

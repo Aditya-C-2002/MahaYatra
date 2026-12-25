@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside th:replace="~{fragments/sidebar :: customerSidebar(${activeSide})}"></aside>
+        </div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h4 class="fw-bold mb-1">Add Traveler Details</h4>
+                        <p class="small text-muted mb-0">
+                            Booking <strong th:text="${booking.bookingReference}">MY-000</strong> &middot;
+                            <span th:text="${booking.tourPackage.title}">Package</span>
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-light text-dark border px-3 py-2"
+                              th:text="'Adults: ' + ${adultsAdded} + ' / ' + ${booking.adultCount}">Adults: 0/2</span>
+                        <span class="badge bg-light text-dark border px-3 py-2"
+                              th:text="'Children: ' + ${childrenAdded} + ' / ' + ${booking.childCount}">Children: 0/1</span>
+                    </div>
+                </div>
+
+                <!-- Existing travelers -->
+                <div class="table-responsive mb-4" th:if="${!#lists.isEmpty(guests)}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Full Name</th>
+                                <th>Age</th>
+                                <th>Type</th>
+                                <th>Gender</th>
+                                <th>ID Proof</th>
+                                <th class="text-end" th:if="${canEditTravelers}">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="g : ${guests}">
+                                <td class="fw-medium" th:text="${g.fullName}">Name</td>
+                                <td th:text="${g.age}">25</td>
+                                <td><span class="badge bg-light text-dark border" th:text="${g.guestType}">ADULT</span></td>
+                                <td class="small text-muted" th:text="${g.gender ?: '-'}">-</td>
+                                <td class="small text-muted">
+                                    <span th:if="${g.idProofType != null}"
+                                          th:text="${g.idProofType} + (${g.idProofLast4 != null ? ' (XXXX-' + g.idProofLast4 + ')' : ''})">ID</span>
+                                    <span th:if="${g.idProofType == null}">Optional (Child)</span>
+                                </td>
+                                <td class="text-end" th:if="${canEditTravelers}">
+                                    <form th:action="@{/customer/bookings/{ref}/travelers/{id}/delete(ref=${booking.bookingReference},id=${g.id})}"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${!canEditTravelers}" class="alert alert-warning small mb-3">
+                    Traveler details are locked because this booking status is <strong th:text="${booking.bookingStatus}">LOCKED</strong>.
+                </div>
+
+                <!-- Add Traveler Form -->
+                <form th:if="${canEditTravelers and #lists.size(guests) < maxGuests}"
+                      th:action="@{/customer/bookings/{ref}/travelers(ref=${booking.bookingReference})}"
+                      th:object="${guestForm}" method="post" novalidate class="border-top pt-4">
+                    <h6 class="fw-semibold mb-3">New Traveler</h6>
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label for="fullName" class="form-label small fw-medium">Full Name *</label>
+                            <input type="text" id="fullName" th:field="*{fullName}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                                   placeholder="Traveler full name">
+                            <div class="invalid-feedback" th:errors="*{fullName}">Error</div>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="age" class="form-label small fw-medium">Age *</label>
+                            <input type="number" id="age" min="1" max="110" th:field="*{age}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('age')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{age}">Error</div>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="derivedType" class="form-label small fw-medium">Type (Auto)</label>
+                            <input type="text" id="derivedType" class="form-control bg-light text-muted" readonly tabindex="-1" value="ADULT">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="gender" class="form-label small fw-medium">Gender</label>
+                            <select id="gender" th:field="*{gender}" class="form-select">
+                                <option value="">Prefer not to say</option>
+                                <option value="Female">Female</option>
+                                <option value="Male">Male</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="idProofType" class="form-label small fw-medium">
+                                ID Proof Type <span id="idReqLabel" class="text-danger">*</span>
+                            </label>
+                            <select id="idProofType" th:field="*{idProofType}" class="form-select">
+                                <option value="">Select ID type</option>
+                                <option value="Aadhaar Card">Aadhaar Card</option>
+                                <option value="Passport">Passport</option>
+                                <option value="Driving Licence">Driving Licence</option>
+                                <option value="Voter ID">Voter ID</option>
+                                <option value="School ID">School ID (Child)</option>
+                            </select>
+                            <div id="idHelpText" class="form-text">Required for adults (18+), optional for children (&lt; 18).</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="idProofLast4" class="form-label small fw-medium">
+                                Last 4 Characters (Masked) <span id="id4ReqLabel" class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="idProofLast4" maxlength="4" th:field="*{idProofLast4}"
+                                   class="form-control text-uppercase"
+                                   th:classappend="${#fields.hasErrors('idProofLast4')} ? 'is-invalid'"
+                                   placeholder="e.g. 4821">
+                            <div class="form-text">Dummy/last-4 only — never enter a full ID number.</div>
+                            <div class="invalid-feedback" th:errors="*{idProofLast4}">Error</div>
+                        </div>
+                        <div class="col-12 text-end pt-1">
+                            <button type="submit" class="btn btn-outline-saffron px-4">Add Traveler</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="border-top mt-4 pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span class="small text-muted">
+                        Total Amount: <strong class="text-dark">₹<span th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')}">0</span></strong>
+                    </span>
+                    <a th:href="@{/customer/bookings/{ref}(ref=${booking.bookingReference})}" class="btn btn-saffron px-4">
+                        Review Booking Summary
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const ageInput = document.getElementById('age');
+        const typeDisplay = document.getElementById('derivedType');
+        const idReqLabel = document.getElementById('idReqLabel');
+        const id4ReqLabel = document.getElementById('id4ReqLabel');
+        if (!ageInput || !typeDisplay) {
+            return;
+        }
+        const syncType = () => {
+            const age = parseInt(ageInput.value, 10);
+            const isChild = !isNaN(age) && age < 18;
+            typeDisplay.value = isChild ? 'CHILD' : 'ADULT';
+            if (idReqLabel) idReqLabel.style.display = isChild ? 'none' : 'inline';
+            if (id4ReqLabel) id4ReqLabel.style.display = isChild ? 'none' : 'inline';
+        };
+        ageInput.addEventListener('input', syncType);
+        syncType();
+    });
+</script>
+</body>
+</html>

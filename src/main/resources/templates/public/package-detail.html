@@ -162,9 +162,9 @@
                     <li class="mb-0"><strong>Price Accuracy:</strong> Calculated server-side at booking</li>
                 </ul>
 
-                <div class="alert alert-light border small text-muted mb-3">
-                    Online booking &amp; customer login will be enabled in the upcoming Authentication &amp; Booking milestones.
-                </div>
+                <a th:href="@{/customer/bookings/new(package=${pkg.slug})}" class="btn btn-saffron w-100 py-2 mb-2">
+                    Book Now
+                </a>
                 <a th:href="@{/packages}" class="btn btn-outline-saffron w-100">Back to All Packages</a>
             </div>
         </div>

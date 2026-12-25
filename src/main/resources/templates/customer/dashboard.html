@@ -59,7 +59,11 @@
                         </thead>
                         <tbody>
                             <tr th:each="b : ${recentBookings}">
-                                <td class="fw-medium" th:text="${b.bookingReference}">MY-000</td>
+                                <td>
+                                    <a class="fw-medium text-saffron text-decoration-none"
+                                       th:href="@{/customer/bookings/{ref}(ref=${b.bookingReference})}"
+                                       th:text="${b.bookingReference}">MY-000</a>
+                                </td>
                                 <td class="small text-muted" th:text="${b.travelStartDate} + ' to ' + ${b.travelEndDate}">Dates</td>
                                 <td><span class="badge bg-light text-dark border" th:text="${b.bookingStatus}">STATUS</span></td>
                                 <td class="text-end fw-medium"

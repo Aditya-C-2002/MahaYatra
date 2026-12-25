@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<main class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside th:replace="~{fragments/sidebar :: customerSidebar(${activeSide})}"></aside>
+        </div>
+        <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <span class="small text-muted text-uppercase">Booking Reference</span>
+                        <h3 class="fw-bold mb-1" th:text="${booking.bookingReference}">MY-000</h3>
+                        <p class="text-muted mb-0" th:text="${booking.tourPackage.title}">Package Title</p>
+                    </div>
+                    <span class="badge px-3 py-2 fs-6"
+                          th:classappend="${booking.bookingStatus.name() == 'CONFIRMED'} ? 'bg-success' :
+                                          (${booking.bookingStatus.name() == 'CANCELLED'} ? 'bg-danger' :
+                                          (${booking.bookingStatus.name() == 'CANCELLATION_REQUESTED'} ? 'bg-warning text-dark' : 'bg-saffron-soft'))"
+                          th:text="${#strings.replace(booking.bookingStatus.name(), '_', ' ')}">PENDING PAYMENT</span>
+                </div>
+
+                <hr>
+                <div class="row g-3 small mb-4">
+                    <div class="col-md-4"><strong>Travel Dates:</strong><br>
+                        <span class="text-muted" th:text="${booking.travelStartDate} + ' to ' + ${booking.travelEndDate}">Dates</span></div>
+                    <div class="col-md-4"><strong>Travelers:</strong><br>
+                        <span class="text-muted" th:text="${booking.adultCount} + ' Adult(s), ' + ${booking.childCount} + ' Child(ren)'">Counts</span></div>
+                    <div class="col-md-4"><strong>Vehicle:</strong><br>
+                        <span class="text-muted" th:text="${booking.vehiclePreference ?: 'Standard'}">Standard</span></div>
+                    <div class="col-md-6" th:if="${booking.hotelOption != null}"><strong>Stay Upgrade:</strong><br>
+                        <span class="text-muted" th:text="${booking.hotelOption.name} + ' (' + ${booking.hotelOption.starRating} + '★)'">Hotel</span></div>
+                    <div class="col-md-6" th:if="${booking.specialRequests != null}"><strong>Special Requests:</strong><br>
+                        <span class="text-muted" th:text="${booking.specialRequests}">Notes</span></div>
+                </div>
+
+                <div class="bg-light rounded p-3 mb-4">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Base Tour Amount</span>
+                        <span>₹<span th:text="${#numbers.formatDecimal(booking.baseAmount, 0, 'COMMA', 0, 'POINT')}">0</span></span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span>Accommodation Add-on</span>
+                        <span>₹<span th:text="${#numbers.formatDecimal(booking.hotelAddonAmount, 0, 'COMMA', 0, 'POINT')}">0</span></span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold border-top pt-2">
+                        <span>Total Payable</span>
+                        <span class="fs-5">₹<span th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')}">0</span></span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h6 class="fw-semibold mb-0">Traveler List (<span th:text="${#lists.size(guests)}">0</span> / <span th:text="${booking.adultCount + booking.childCount}">0</span>)</h6>
+                    <a th:if="${canEditTravelers}"
+                       th:href="@{/customer/bookings/{ref}/travelers(ref=${booking.bookingReference})}"
+                       class="btn btn-outline-saffron btn-sm">Manage Travelers</a>
+                </div>
+                <div th:if="${!allTravelersAdded and canEditTravelers}" class="alert alert-warning small py-2 mb-3">
+                    Please add all <strong th:text="${booking.adultCount + booking.childCount}">0</strong> traveler(s) before proceeding to payment.
+                </div>
+                <p th:if="${#lists.isEmpty(guests)}" class="small text-muted">No travelers added yet.</p>
+                <ul class="list-group mb-3" th:if="${!#lists.isEmpty(guests)}">
+                    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 small" th:each="g : ${guests}">
+                        <span>
+                            <strong th:text="${g.fullName}">Guest</strong>
+                            <span class="text-muted" th:text="' (Age ' + ${g.age} + ')'"> (Age 25)</span>
+                            <span th:if="${g.idProofType != null}" class="text-muted"
+                                  th:text="' · ' + ${g.idProofType} + (${g.idProofLast4 != null ? ' XXXX-' + g.idProofLast4 : ''})"></span>
+                        </span>
+                        <span class="badge bg-light text-dark border" th:text="${g.guestType}">ADULT</span>
+                    </li>
+                </ul>
+
+                <div class="alert alert-light border small text-muted mb-0"
+                     th:if="${booking.bookingStatus.name() == 'PENDING_PAYMENT'}">
+                    Payment gateway checkout will be connected in the upcoming <strong>Payments</strong> milestone.
+                </div>
+            </div>
+
+            <!-- Cancellation Request Card -->
+            <div class="card border-0 shadow-sm p-4"
+                 th:if="${booking.bookingStatus.name() == 'PENDING_PAYMENT' or booking.bookingStatus.name() == 'CONFIRMED' or booking.bookingStatus.name() == 'IN_PROGRESS'}">
+                <h6 class="fw-semibold text-danger mb-3">Request Booking Cancellation</h6>
+                <form th:action="@{/customer/bookings/{ref}/cancel(ref=${booking.bookingReference})}"
+                      th:object="${cancelForm}" method="post" novalidate>
+                    <div class="mb-3">
+                        <label for="reason" class="form-label small fw-medium">Reason for cancellation *</label>
+                        <textarea id="reason" rows="2" th:field="*{reason}"
+                                  class="form-control" th:classappend="${#fields.hasErrors('reason')} ? 'is-invalid'"
+                                  placeholder="Please share why you need to cancel..."></textarea>
+                        <div class="invalid-feedback" th:errors="*{reason}">Error</div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger btn-sm px-4">Submit Cancellation Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

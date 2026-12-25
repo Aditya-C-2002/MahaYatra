@@ -8,6 +8,9 @@
         <a class="nav-link" sec:authorize="hasRole('CUSTOMER')"
            th:classappend="${activeSide == 'dashboard'} ? 'active bg-saffron-soft' : 'text-dark'"
            th:href="@{/customer/dashboard}">Dashboard</a>
+        <a class="nav-link" sec:authorize="hasRole('CUSTOMER')"
+           th:classappend="${activeSide == 'bookings'} ? 'active bg-saffron-soft' : 'text-dark'"
+           th:href="@{/customer/bookings}">My Bookings</a>
         <a class="nav-link"
            th:classappend="${activeSide == 'profile'} ? 'active bg-saffron-soft' : 'text-dark'"
            th:href="@{/account/profile}">My Profile</a>

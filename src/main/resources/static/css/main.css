@@ -50,6 +50,12 @@ body {
     color: var(--my-saffron-dark);
 }
 
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background-color: var(--my-saffron);
+    color: #fff;
+}
+
 .hero-section {
     min-height: 68vh;
     background-size: cover;

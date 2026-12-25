@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/navbar :: navbar(${activeNav})}"></nav>
+
+<main class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a th:href="@{/packages}" class="text-decoration-none">Packages</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/packages/{slug}(slug=${pkg.slug})}" class="text-decoration-none" th:text="${pkg.title}">Package</a></li>
+            <li class="breadcrumb-item active">Book Trip</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="card border-0 shadow-sm p-4 p-md-5">
+                <h3 class="fw-bold mb-1">Book Your Trip</h3>
+                <p class="text-muted small mb-4" th:text="${pkg.title} + ' (' + ${pkg.durationDays} + 'D/' + ${pkg.durationNights} + 'N from ' + ${pkg.departureCity} + ')'">Package</p>
+
+                <form th:action="@{/customer/bookings}" th:object="${bookingForm}" method="post" novalidate>
+                    <input type="hidden" th:field="*{packageSlug}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="travelStartDate" class="form-label fw-medium">Travel Start Date *</label>
+                            <input type="date" id="travelStartDate" th:field="*{travelStartDate}"
+                                   th:attr="min=${today}" required
+                                   class="form-control" th:classappend="${#fields.hasErrors('travelStartDate')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{travelStartDate}">Error</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="travelEndDate" class="form-label fw-medium">Return Date (Auto-calculated)</label>
+                            <input type="date" id="travelEndDate" th:field="*{travelEndDate}"
+                                   readonly tabindex="-1"
+                                   class="form-control bg-light text-muted">
+                            <div class="form-text"
+                                 th:text="'Fixed ' + ${pkg.durationDays} + 'D/' + ${pkg.durationNights} + 'N package duration'">
+                                Fixed duration
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="adultCount" class="form-label fw-medium">Adults *</label>
+                            <input type="number" id="adultCount" min="1" max="20" th:field="*{adultCount}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('adultCount')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{adultCount}">Error</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="childCount" class="form-label fw-medium">Children</label>
+                            <input type="number" id="childCount" min="0" max="20" th:field="*{childCount}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('childCount')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{childCount}">Error</div>
+                        </div>
+                        <div class="col-md-6" th:if="${!#lists.isEmpty(hotelOptions) and pkg.durationNights > 0}">
+                            <label for="hotelOptionId" class="form-label fw-medium">Stay Tier (Optional Upgrade)</label>
+                            <select id="hotelOptionId" th:field="*{hotelOptionId}" class="form-select">
+                                <option value="">Standard Included Stay (₹0 add-on)</option>
+                                <option th:each="h : ${hotelOptions}" th:value="${h.id}"
+                                        th:text="${h.destination.name} + ' — ' + ${h.name} + ' (' + ${h.starRating} + '★, ' + (${h.pricePerNightAddon.signum() == 0 ? 'Included' : '+₹' + #numbers.formatDecimal(h.pricePerNightAddon, 0, 'COMMA', 0, 'POINT') + '/night'}) + ')'">
+                                    Hotel Option
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="vehiclePreference" class="form-label fw-medium">Vehicle Preference</label>
+                            <select id="vehiclePreference" th:field="*{vehiclePreference}" class="form-select">
+                                <option value="">No preference</option>
+                                <option value="Sedan AC">Sedan AC</option>
+                                <option value="SUV AC">SUV AC</option>
+                                <option value="Tempo Traveller">Tempo Traveller</option>
+                                <option value="AC Bus">AC Bus</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label for="specialRequests" class="form-label fw-medium">Special Requests (Optional)</label>
+                            <textarea id="specialRequests" rows="3" th:field="*{specialRequests}"
+                                      class="form-control" placeholder="Dietary needs, pickup point notes, senior citizen assistance..."></textarea>
+                        </div>
+                        <div class="col-12 pt-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-saffron px-4 py-2">Create Booking &amp; Add Travelers</button>
+                            <a th:href="@{/packages/{slug}(slug=${pkg.slug})}" class="btn btn-outline-secondary py-2">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-4">
+                <img th:src="@{${pkg.coverImageUrl}}" th:alt="${pkg.title}" class="rounded mb-3" style="height:160px; width:100%; object-fit:cover;">
+                <h5 class="fw-semibold mb-2" th:text="${pkg.title}">Package</h5>
+                <ul class="list-unstyled small text-muted mb-3">
+                    <li class="mb-1"><strong>Adult Price:</strong> ₹<span th:text="${#numbers.formatDecimal(pkg.sellingPrice, 0, 'COMMA', 0, 'POINT')}">0</span></li>
+                    <li class="mb-1"><strong>Child Price:</strong> ₹<span th:text="${#numbers.formatDecimal(pkg.childPrice, 0, 'COMMA', 0, 'POINT')}">0</span></li>
+                    <li class="mb-0"><strong>Duration:</strong> <span th:text="${pkg.durationDays} + 'D / ' + ${pkg.durationNights} + 'N'">5D/4N</span></li>
+                </ul>
+                <div class="alert alert-light border small text-muted mb-0">
+                    Your final total is calculated securely on the server after submission. No payment card details are collected here.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', () => {
+        const startInput = document.getElementById('travelStartDate');
+        const endInput = document.getElementById('travelEndDate');
+        const durationDays = /*[[${pkg.durationDays}]]*/ 1;
+        if (!startInput || !endInput) {
+            return;
+        }
+        const syncEndDate = () => {
+            if (!startInput.value) {
+                endInput.value = '';
+                return;
+            }
+            const startDate = new Date(startInput.value + 'T00:00:00');
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + Math.max(durationDays - 1, 0));
+            const yyyy = endDate.getFullYear();
+            const mm = String(endDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(endDate.getDate()).padStart(2, '0');
+            endInput.value = `${yyyy}-${mm}-${dd}`;
+        };
+        startInput.addEventListener('change', syncEndDate);
+        syncEndDate();
+    });
+</script>
+</body>
+</html>
