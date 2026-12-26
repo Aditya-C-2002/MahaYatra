@@ -8,9 +8,15 @@ import com.mahayatra.repository.BookingRepository;
 import com.mahayatra.repository.PaymentRepository;
 import com.mahayatra.security.CustomUserDetails;
 import com.mahayatra.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -41,10 +47,8 @@ public class CustomerAccountController {
     public String dashboard(@AuthenticationPrincipal CustomUserDetails principal, Model model) {
         var bookings = bookingRepository.findByUserIdOrderByCreatedAtDesc(principal.getId(), PageRequest.of(0, 5));
         long totalBookings = bookings.getTotalElements();
-        long pendingCount = bookings.getContent().stream()
-                .filter(b -> b.getBookingStatus() == BookingStatus.PENDING_PAYMENT).count();
-        long confirmedCount = bookings.getContent().stream()
-                .filter(b -> b.getBookingStatus() == BookingStatus.CONFIRMED).count();
+        long pendingCount = bookingRepository.countByUserIdAndBookingStatus(principal.getId(), BookingStatus.PENDING_PAYMENT);
+        long confirmedCount = bookingRepository.countByUserIdAndBookingStatus(principal.getId(), BookingStatus.CONFIRMED);
         long totalPayments = paymentRepository
                 .findByBookingUserIdOrderByCreatedAtDesc(principal.getId(), PageRequest.of(0, 1))
                 .getTotalElements();
@@ -91,6 +95,7 @@ public class CustomerAccountController {
             @AuthenticationPrincipal CustomUserDetails principal,
             @Valid @ModelAttribute("profileForm") ProfileUpdateForm form,
             BindingResult bindingResult,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes,
             Model model) {
         if (bindingResult.hasErrors()) {
@@ -99,7 +104,19 @@ public class CustomerAccountController {
             model.addAttribute("activeSide", "profile");
             return "customer/edit-profile";
         }
-        userService.updateProfile(principal.getId(), form);
+        User updated = userService.updateProfile(principal.getId(), form);
+
+        // Refresh the session principal so the navbar immediately reflects the updated name
+        CustomUserDetails refreshed = principal.withFullName(updated.getFullName());
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                refreshed, null, refreshed.getAuthorities());
+        SecurityContext context = SecurityContextHolder.getContext();
+        context.setAuthentication(auth);
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        }
+
         redirectAttributes.addFlashAttribute("successMessage", "Your profile has been updated.");
         return "redirect:/account/profile";
     }

@@ -134,6 +134,10 @@ public class AgentPortalController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes,
             Model model) {
+        String normalizedSlug = form.getSlug() == null ? "" : form.getSlug().trim().toLowerCase();
+        if (!bindingResult.hasFieldErrors("slug") && tourPackageRepository.existsBySlugIgnoreCase(normalizedSlug)) {
+            bindingResult.rejectValue("slug", "slug.duplicate", "A package with this URL slug already exists.");
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("pageTitle", "Create Package — MahaYatra");
             model.addAttribute("activeSide", "packages");
@@ -156,6 +160,10 @@ public class AgentPortalController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes,
             Model model) {
+        String normalizedSlug = form.getSlug() == null ? "" : form.getSlug().trim().toLowerCase();
+        if (!bindingResult.hasFieldErrors("slug") && tourPackageRepository.existsBySlugIgnoreCaseAndIdNot(normalizedSlug, id)) {
+            bindingResult.rejectValue("slug", "slug.duplicate", "Another package already uses this URL slug.");
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("pageTitle", "Edit Package — MahaYatra");
             model.addAttribute("activeSide", "packages");
@@ -200,6 +208,10 @@ public class AgentPortalController {
             model.addAttribute("days", itineraryDayRepository.findByTourPackageIdOrderByDayNumberAsc(id));
             return "agent/itinerary";
         }
+        if (itineraryDayRepository.existsByTourPackageIdAndDayNumber(id, form.getDayNumber())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Day " + form.getDayNumber() + " already exists for this package.");
+            return "redirect:/agent/packages/" + id + "/itinerary";
+        }
         ItineraryDay day = new ItineraryDay();
         day.setTourPackage(pkg);
         day.setDayNumber(form.getDayNumber());
@@ -215,7 +227,9 @@ public class AgentPortalController {
     @PostMapping("/packages/{pkgId}/itinerary/{dayId}/delete")
     @Transactional
     public String deleteItineraryDay(@PathVariable Long pkgId, @PathVariable Long dayId, RedirectAttributes redirectAttributes) {
-        itineraryDayRepository.deleteById(dayId);
+        ItineraryDay day = itineraryDayRepository.findByIdAndTourPackageId(dayId, pkgId)
+                .orElseThrow(() -> new ResourceNotFoundException("Itinerary day not found for this package."));
+        itineraryDayRepository.delete(day);
         redirectAttributes.addFlashAttribute("successMessage", "Itinerary day removed.");
         return "redirect:/agent/packages/" + pkgId + "/itinerary";
     }
@@ -238,6 +252,12 @@ public class AgentPortalController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes,
             Model model) {
+        String normalizedSlug = form.getSlug() == null ? "" : form.getSlug().trim().toLowerCase();
+        if (!bindingResult.hasFieldErrors("slug") && destinationRepository.existsBySlugIgnoreCase(normalizedSlug)) {
+            bindingResult.rejectValue("slug", "slug.duplicate", "A destination with this URL slug already exists.");
+            redirectAttributes.addFlashAttribute("errorMessage", "A destination with slug '" + normalizedSlug + "' already exists.");
+            return "redirect:/agent/destinations";
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("pageTitle", "Manage Destinations — MahaYatra");
             model.addAttribute("activeSide", "destinations");

@@ -5,6 +5,7 @@ import com.mahayatra.entity.Role;
 import com.mahayatra.entity.User;
 import com.mahayatra.enums.BookingStatus;
 import com.mahayatra.enums.InquiryStatus;
+import com.mahayatra.enums.PaymentStatus;
 import com.mahayatra.enums.ReviewStatus;
 import com.mahayatra.enums.RoleName;
 import com.mahayatra.exception.ResourceNotFoundException;
@@ -162,7 +163,9 @@ public class AdminPortalController {
             booking.setBookingStatus(BookingStatus.CANCELLED);
             redirectAttributes.addFlashAttribute("successMessage", "Cancellation approved for " + ref);
         } else {
-            booking.setBookingStatus(BookingStatus.PENDING_PAYMENT);
+            // Restore CONFIRMED if the booking already has a successful payment; otherwise PENDING_PAYMENT
+            boolean alreadyPaid = paymentRepository.existsByBookingIdAndStatus(booking.getId(), PaymentStatus.SUCCESS);
+            booking.setBookingStatus(alreadyPaid ? BookingStatus.CONFIRMED : BookingStatus.PENDING_PAYMENT);
             redirectAttributes.addFlashAttribute("successMessage", "Cancellation rejected for " + ref);
         }
         bookingRepository.save(booking);
@@ -209,12 +212,8 @@ public class AdminPortalController {
         for (BookingStatus status : BookingStatus.values()) {
             statusCounts.put(status, bookingRepository.countByBookingStatus(status));
         }
-        BigDecimal confirmedRevenue = bookingRepository.findAll().stream()
-                .filter(b -> b.getBookingStatus() == BookingStatus.CONFIRMED
-                        || b.getBookingStatus() == BookingStatus.IN_PROGRESS
-                        || b.getBookingStatus() == BookingStatus.COMPLETED)
-                .map(Booking::getTotalAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        // Sum only actual collected payments (never unpaid bookings manually switched to CONFIRMED)
+        BigDecimal confirmedRevenue = paymentRepository.sumSuccessfulPayments();
 
         model.addAttribute("pageTitle", "Reports — Admin");
         model.addAttribute("activeSide", "reports");

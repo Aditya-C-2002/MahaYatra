@@ -47,4 +47,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     Page<Booking> findByBookingStatusOrderByCreatedAtDesc(BookingStatus status, Pageable pageable);
 
     long countByBookingStatus(BookingStatus status);
+
+    long countByUserIdAndBookingStatus(Long userId, BookingStatus status);
 }

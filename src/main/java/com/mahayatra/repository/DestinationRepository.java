@@ -13,6 +13,8 @@ public interface DestinationRepository extends JpaRepository<Destination, Long> 
 
     Optional<Destination> findBySlugAndActiveTrue(String slug);
 
+    boolean existsBySlugIgnoreCase(String slug);
+
     List<Destination> findByActiveTrueOrderByNameAsc();
 
     Page<Destination> findByActiveTrue(Pageable pageable);

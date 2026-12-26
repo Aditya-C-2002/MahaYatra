@@ -12,6 +12,10 @@ public interface TourPackageRepository extends JpaRepository<TourPackage, Long> 
 
     Optional<TourPackage> findBySlugAndActiveTrue(String slug);
 
+    boolean existsBySlugIgnoreCase(String slug);
+
+    boolean existsBySlugIgnoreCaseAndIdNot(String slug, Long id);
+
     List<TourPackage> findTop6ByFeaturedTrueAndActiveTrueOrderByIdAsc();
 
     Page<TourPackage> findByActiveTrue(Pageable pageable);

@@ -34,6 +34,24 @@ public class CustomUserDetails implements UserDetails {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
+    private CustomUserDetails(Long id,
+                              String email,
+                              String fullName,
+                              String passwordHash,
+                              boolean enabled,
+                              Set<GrantedAuthority> authorities) {
+        this.id = id;
+        this.email = email;
+        this.fullName = fullName;
+        this.passwordHash = passwordHash;
+        this.enabled = enabled;
+        this.authorities = authorities;
+    }
+
+    public CustomUserDetails withFullName(String updatedFullName) {
+        return new CustomUserDetails(id, email, updatedFullName, passwordHash, enabled, authorities);
+    }
+
     public Long getId() {
         return id;
     }
