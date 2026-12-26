@@ -1,0 +1,19 @@
+# Keep Docker build context small and free of local secrets/docs
+.git/
+.gitignore
+.env
+.env.*
+*.pem
+*.key
+*.log
+target/
+docs/
+reference/
+*.md
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db

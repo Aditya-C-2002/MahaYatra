@@ -28,8 +28,8 @@ A database-driven, role-based Java Spring Boot web application for discovering M
 - [x] **Phase 6:** Travel Agent portal (packages, itineraries, destinations, bookings, inquiries)
 - [x] **Phase 7:** Admin portal (users/roles, cancellations, payments, reviews, reports, `404` handling)
 - [x] **Phase 8:** Payment gateway abstraction (`MockPaymentGateway`), payment history & reviews
-- [ ] **Phase 9:** Comprehensive unit, integration & security test suite *(next)*
-- [ ] **Phase 10:** Final Docker verification & Render + TiDB Cloud deployment guide
+- [x] **Phase 9:** Comprehensive unit, integration & security test suite (20/20 passing)
+- [x] **Phase 10:** Production Docker setup, `.dockerignore`, hardened prod config & Render + TiDB Cloud deployment guide
 
 ## Running Locally (Windows PowerShell)
 

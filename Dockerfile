@@ -4,14 +4,18 @@ WORKDIR /app
 
 COPY mvnw mvnw.cmd pom.xml ./
 COPY .mvn .mvn
-RUN chmod +x mvnw && ./mvnw -B dependency:go-offline
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw -B dependency:go-offline
 
 COPY src src
 RUN ./mvnw -B clean package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+
+# Run as a non-root user for container security
+RUN groupadd --system spring && useradd --system --gid spring spring
+COPY --from=build --chown=spring:spring /app/target/*.jar app.jar
+USER spring
 
 EXPOSE 8080
 ENV SPRING_PROFILES_ACTIVE=prod

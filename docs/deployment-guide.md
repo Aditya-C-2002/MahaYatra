@@ -11,49 +11,97 @@
 | Local Development | `dev` (default) | Local MySQL 8 (`mahayatra_db`) | `application-dev.yml` |
 | Production (Render) | `prod` | TiDB Cloud Starter (TLS/SSL MySQL) | `application-prod.yml` |
 
-Secrets are injected strictly via **environment variables** (see `.env.example` at the project root). Never hardcode production passwords or keys in YAML files.
+Secrets are injected strictly via **environment variables** (see `.env.example` at the project root). Never commit `.env` or hardcode production passwords in YAML files.
 
 ---
 
-## 2. Required Production Environment Variables
+## 2. Step 1 — Create TiDB Cloud Starter Database
 
-| Variable | Example / Description |
+1. Sign in to [TiDB Cloud](https://tidbcloud.com/) and create a **Starter** cluster (choose a region close to your Render region, e.g., Singapore / Mumbai if available).
+2. Click **Connect** → choose **General / JDBC** and note:
+   - Host (e.g., `gateway01.<region>.prod.aws.tidbcloud.com`)
+   - Port (`4000`)
+   - Username (e.g., `<prefix>.root`)
+   - Password (generated once — save it safely)
+3. Open the TiDB SQL Editor (or MySQL client with TLS) and create the database:
+   ```sql
+   CREATE DATABASE mahayatra_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+4. Build your JDBC URL:
+   ```text
+   jdbc:mysql://<host>:4000/mahayatra_db?sslMode=VERIFY_IDENTITY&useSSL=true&enabledTLSProtocols=TLSv1.2,TLSv1.3&serverTimezone=Asia/Kolkata
+   ```
+   Flyway (`V1`–`V3`) will create all tables and seed the initial roles, destinations, packages, itineraries, and demo hotel options automatically on first startup.
+
+---
+
+## 3. Step 2 — Deploy Docker Service on Render
+
+1. Push your latest `main` branch to GitHub.
+2. In [Render](https://render.com/), click **New +** → **Web Service** → connect your `MahaYatra` GitHub repository.
+3. Configure the service:
+   - **Runtime:** `Docker`
+   - **Branch:** `main`
+   - **Instance Type:** `Free`
+   - **Dockerfile Path:** `./Dockerfile` (uses `.dockerignore` and runs as a non-root user)
+   - **Health Check Path:** `/actuator/health`
+4. Add the environment variables below under **Environment**.
+
+---
+
+## 4. Required Production Environment Variables
+
+| Variable | Value / Description |
 |---|---|
 | `SPRING_PROFILES_ACTIVE` | `prod` |
-| `PORT` | `8080` (Render sets this automatically) |
-| `DB_URL` | `jdbc:mysql://<host>:4000/mahayatra_db?sslMode=VERIFY_IDENTITY&useSSL=true` |
+| `PORT` | `8080` (Render sets this automatically; Spring Boot binds to `${PORT:8080}`) |
+| `DB_URL` | TiDB Cloud Starter JDBC URL from Step 1 |
 | `DB_USERNAME` | TiDB Cloud Starter username |
 | `DB_PASSWORD` | TiDB Cloud Starter password |
-| `ADMIN_INIT_EMAIL` | Initial admin email (used only when bootstrapping in Phase 4) |
+| `ADMIN_INIT_EMAIL` | Initial admin email (used once on startup if no admin exists) |
 | `ADMIN_INIT_PASSWORD` | Strong initial admin password |
-| `PAYMENT_GATEWAY` | `mock` (or `razorpay` when test credentials are provided) |
-| `RAZORPAY_KEY_ID` | Optional Razorpay test key ID |
-| `RAZORPAY_KEY_SECRET` | Optional Razorpay test key secret |
+| `SESSION_COOKIE_SECURE` | `true` (default in `prod` behind Render HTTPS; set `false` only for local HTTP tests) |
+| `PAYMENT_GATEWAY` | `mock` |
 
 ---
 
-## 3. Docker Build (Configured in Phase 10)
+## 5. Docker Configuration Notes
 
-A multi-stage `Dockerfile` will:
-1. Build the fat JAR with Eclipse Temurin JDK 21 (`./mvnw -DskipTests package`).
-2. Run the JAR with lightweight Eclipse Temurin JRE 21, respecting Render's `PORT` and container memory limits (`-XX:MaxRAMPercentage=75.0`).
+The multi-stage `Dockerfile`:
+1. Normalizes `mvnw` line endings (`sed -i 's/\r$//' mvnw`) so Windows checkouts build cleanly on Linux.
+2. Pre-downloads dependencies (`dependency:go-offline`) and builds the fat JAR with Eclipse Temurin JDK 21 (`-DskipTests`).
+3. Copies only the JAR into lightweight Eclipse Temurin JRE 21 and runs as a non-root `spring` user.
+4. Bounds JVM heap memory with `-XX:MaxRAMPercentage=75.0` for Render's 512 MB free tier.
+
+Optional local container verification (requires Docker Desktop):
+```powershell
+docker build -t mahayatra:local .
+docker run --rm -p 8080:8080 `
+  -e SPRING_PROFILES_ACTIVE=prod `
+  -e SESSION_COOKIE_SECURE=false `
+  -e DB_URL="jdbc:mysql://host.docker.internal:3306/mahayatra_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata" `
+  -e DB_USERNAME=root `
+  -e DB_PASSWORD="YOUR_LOCAL_MYSQL_PASSWORD" `
+  mahayatra:local
+```
 
 ---
 
-## 4. Render Free-Tier Notes
+## 6. Render Free-Tier Notes
 
-- **Cold starts / sleep:** Free Render web services spin down after inactivity (~15 min). First request after sleep may take 30–60 seconds.
-- **Memory limit:** 512 MB RAM on the free tier — keep JVM heap bounded with `MaxRAMPercentage` and avoid bloated dependencies.
-- **Health check path:** `/actuator/health` (configured in Phase 1).
-- **Database migrations:** Flyway runs automatically on startup in `prod`, ensuring schema is created/updated safely before traffic arrives. Hibernate uses `ddl-auto: validate`.
+- **Cold starts / sleep:** Free web services spin down after ~15 minutes of inactivity. First request after sleep takes ~30–60 seconds.
+- **Database pool:** `application-prod.yml` limits HikariCP to `maximum-pool-size: 5` and `minimum-idle: 1` for low-memory friendliness.
+- **Forwarded headers:** `server.forward-headers-strategy: framework` ensures HTTPS redirects and secure cookies work correctly behind Render's TLS proxy.
+- **Schema safety:** Hibernate uses `ddl-auto: validate` and `open-in-view: false`; Flyway applies `V1`–`V3` safely before traffic is served.
 
 ---
 
-## 5. Pre-Deployment Verification Checklist (Phase 10)
+## 7. Pre- & Post-Deployment Checklist
 
-- [ ] All tests pass (`.\mvnw.cmd test`).
-- [ ] `Dockerfile` builds and runs cleanly locally with `prod` profile.
-- [ ] TiDB Cloud Starter database created and SSL connection verified.
-- [ ] Environment variables configured in Render dashboard.
-- [ ] `/actuator/health` returns `{"status":"UP"}`.
-- [ ] Public homepage, login, role guards, and booking flow verified on live URL.
+- [x] All unit, integration, RBAC, and CSRF tests pass (`.\mvnw.cmd test` — 20/20 passing).
+- [x] Multi-stage `Dockerfile` and `.dockerignore` configured with non-root user and JVM memory cap.
+- [x] `application-prod.yml` configured with strict env vars, Hikari pool limits, proxy headers, and secure cookies.
+- [ ] TiDB Cloud Starter database (`mahayatra_db`) created and TLS connection verified.
+- [ ] Render Web Service created and environment variables configured.
+- [ ] `/actuator/health` returns `{"status":"UP"}` on the live URL.
+- [ ] Homepage, registration/login, role guards (`403`), unknown route (`404`), booking, and mock payment flow verified on the live URL.
