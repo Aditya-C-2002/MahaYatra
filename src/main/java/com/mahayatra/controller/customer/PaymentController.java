@@ -5,6 +5,9 @@ import com.mahayatra.entity.Payment;
 import com.mahayatra.security.CustomUserDetails;
 import com.mahayatra.service.BookingService;
 import com.mahayatra.service.PaymentService;
+import com.mahayatra.service.RazorpayCheckoutService;
+import com.mahayatra.service.RazorpayService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,10 +16,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Map;
+
 /**
- * Customer payment routes powered by the PaymentGateway abstraction (Mock in dev).
+ * Customer payment routes supporting both the Mock dev gateway and Razorpay Test/Live Checkout.
  */
 @Controller
 @RequestMapping("/customer/payments")
@@ -24,10 +30,17 @@ public class PaymentController {
 
     private final PaymentService paymentService;
     private final BookingService bookingService;
+    private final RazorpayService razorpayService;
+    private final RazorpayCheckoutService razorpayCheckoutService;
 
-    public PaymentController(PaymentService paymentService, BookingService bookingService) {
+    public PaymentController(PaymentService paymentService,
+                             BookingService bookingService,
+                             RazorpayService razorpayService,
+                             RazorpayCheckoutService razorpayCheckoutService) {
         this.paymentService = paymentService;
         this.bookingService = bookingService;
+        this.razorpayService = razorpayService;
+        this.razorpayCheckoutService = razorpayCheckoutService;
     }
 
     @GetMapping
@@ -58,8 +71,40 @@ public class PaymentController {
         model.addAttribute("readyToPay", added >= required);
         model.addAttribute("requiredTravelers", required);
         model.addAttribute("addedTravelers", added);
+        model.addAttribute("razorpayEnabled", razorpayService.isRazorpayEnabled());
         model.addAttribute("attempts", paymentService.findBookingPayments(booking.getId()));
         return "customer/payment-checkout";
+    }
+
+    @PostMapping("/{ref}/razorpay/order")
+    @ResponseBody
+    public ResponseEntity<?> createRazorpayOrder(
+            @PathVariable String ref,
+            @AuthenticationPrincipal CustomUserDetails principal) {
+        try {
+            return ResponseEntity.ok(razorpayCheckoutService.createOrderForBooking(ref, principal.getId()));
+        } catch (IllegalStateException | IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/{ref}/razorpay/verify")
+    public String verifyRazorpayPayment(
+            @PathVariable String ref,
+            @RequestParam String razorpayOrderId,
+            @RequestParam String razorpayPaymentId,
+            @RequestParam String razorpaySignature,
+            @AuthenticationPrincipal CustomUserDetails principal,
+            Model model) {
+        Payment payment = razorpayCheckoutService.verifyAndConfirm(
+                ref, principal.getId(), razorpayOrderId, razorpayPaymentId, razorpaySignature);
+        Booking booking = bookingService.getCustomerBooking(ref, principal.getId());
+        model.addAttribute("pageTitle", "Payment Result — " + ref);
+        model.addAttribute("activeNav", "dashboard");
+        model.addAttribute("activeSide", "payments");
+        model.addAttribute("payment", payment);
+        model.addAttribute("booking", booking);
+        return "customer/payment-result";
     }
 
     @PostMapping("/{ref}/process")

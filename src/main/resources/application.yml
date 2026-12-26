@@ -17,6 +17,11 @@ spring:
 
 app:
   upload-dir: ${UPLOAD_DIR:uploads}
+  payment:
+    gateway: ${PAYMENT_GATEWAY:mock}
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
 
 server:
   port: ${PORT:8080}

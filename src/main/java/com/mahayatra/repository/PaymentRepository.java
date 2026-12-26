@@ -16,6 +16,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     Optional<Payment> findByTransactionRef(String transactionRef);
 
+    Optional<Payment> findByGatewayOrderId(String gatewayOrderId);
+
     List<Payment> findByBookingIdOrderByCreatedAtDesc(Long bookingId);
 
     boolean existsByBookingIdAndStatus(Long bookingId, PaymentStatus status);

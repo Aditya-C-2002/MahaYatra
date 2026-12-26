@@ -9,9 +9,10 @@
         <div class="col-lg-9">
             <div th:replace="~{fragments/alerts :: alerts}"></div>
             <div class="card border-0 shadow-sm p-4 mb-4">
-                <h4 class="fw-bold mb-1">Mock Payment Checkout</h4>
+                <h4 class="fw-bold mb-1" th:text="${razorpayEnabled ? 'Razorpay Checkout (Test Mode)' : 'Mock Payment Checkout'}">Checkout</h4>
                 <p class="small text-muted mb-3">
-                    Demo gateway mode &mdash; <strong>no card numbers, expiry dates, or CVV are ever collected or stored.</strong>
+                    <span th:if="${razorpayEnabled}">Secured by <strong>Razorpay Orders API + HMAC-SHA256 verification</strong> &mdash; no card numbers or CVV ever touch our server.</span>
+                    <span th:unless="${razorpayEnabled}">Demo gateway mode &mdash; <strong>no card numbers, expiry dates, or CVV are ever collected or stored.</strong> Set <code>PAYMENT_GATEWAY=razorpay</code> with test keys to enable Razorpay Checkout.</span>
                 </p>
                 <div class="bg-light rounded p-3 mb-4">
                     <div class="d-flex justify-content-between small mb-1"><span>Booking Reference</span><strong th:text="${booking.bookingReference}"></strong></div>
@@ -28,7 +29,22 @@
                     <a th:href="@{/customer/bookings/{ref}/travelers(ref=${booking.bookingReference})}" class="alert-link">Add Travelers</a>
                 </div>
 
-                <div th:if="${readyToPay and booking.bookingStatus.name() == 'PENDING_PAYMENT'}" class="d-flex flex-wrap gap-3">
+                <div th:if="${readyToPay and booking.bookingStatus.name() == 'PENDING_PAYMENT' and razorpayEnabled}">
+                    <div id="rzp-error" class="alert alert-danger small d-none"></div>
+                    <button type="button" id="rzp-pay-btn" class="btn btn-saffron px-4 py-2"
+                            th:data-order-url="@{/customer/payments/{ref}/razorpay/order(ref=${booking.bookingReference})}"
+                            th:data-csrf-header="${_csrf.headerName}"
+                            th:data-csrf-token="${_csrf.token}">
+                        Pay with Razorpay (Test Mode)
+                    </button>
+                    <form id="rzp-verify-form" th:action="@{/customer/payments/{ref}/razorpay/verify(ref=${booking.bookingReference})}" method="post" class="d-none">
+                        <input type="hidden" name="razorpayOrderId" id="rzp-order-id">
+                        <input type="hidden" name="razorpayPaymentId" id="rzp-payment-id">
+                        <input type="hidden" name="razorpaySignature" id="rzp-signature">
+                    </form>
+                </div>
+
+                <div th:if="${readyToPay and booking.bookingStatus.name() == 'PENDING_PAYMENT' and !razorpayEnabled}" class="d-flex flex-wrap gap-3">
                     <form th:action="@{/customer/payments/{ref}/process(ref=${booking.bookingReference})}" method="post">
                         <input type="hidden" name="outcome" value="success">
                         <button type="submit" class="btn btn-saffron px-4 py-2">Simulate Successful Payment</button>
@@ -63,5 +79,64 @@
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:if="${razorpayEnabled}" src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script th:if="${razorpayEnabled}">
+    document.addEventListener('DOMContentLoaded', () => {
+        const payBtn = document.getElementById('rzp-pay-btn');
+        const errorBox = document.getElementById('rzp-error');
+        if (!payBtn) return;
+
+        payBtn.addEventListener('click', async () => {
+            errorBox.classList.add('d-none');
+            payBtn.disabled = true;
+            const originalText = payBtn.textContent;
+            payBtn.textContent = 'Creating Razorpay Order...';
+
+            try {
+                const headers = { 'Content-Type': 'application/json' };
+                headers[payBtn.dataset.csrfHeader] = payBtn.dataset.csrfToken;
+
+                const response = await fetch(payBtn.dataset.orderUrl, { method: 'POST', headers });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || 'Unable to start Razorpay checkout.');
+                }
+
+                const options = {
+                    key: data.keyId,
+                    amount: data.amountInPaise,
+                    currency: data.currency,
+                    name: 'MahaYatra',
+                    description: data.packageTitle + ' (' + data.bookingReference + ')',
+                    order_id: data.orderId,
+                    prefill: {
+                        name: data.customerName,
+                        email: data.customerEmail,
+                        contact: data.customerPhone
+                    },
+                    theme: { color: '#F97316' },
+                    handler: function (res) {
+                        document.getElementById('rzp-order-id').value = res.razorpay_order_id;
+                        document.getElementById('rzp-payment-id').value = res.razorpay_payment_id;
+                        document.getElementById('rzp-signature').value = res.razorpay_signature;
+                        document.getElementById('rzp-verify-form').submit();
+                    },
+                    modal: {
+                        ondismiss: function () {
+                            payBtn.disabled = false;
+                            payBtn.textContent = originalText;
+                        }
+                    }
+                };
+                new Razorpay(options).open();
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.classList.remove('d-none');
+                payBtn.disabled = false;
+                payBtn.textContent = originalText;
+            }
+        });
+    });
+</script>
 </body>
 </html>
