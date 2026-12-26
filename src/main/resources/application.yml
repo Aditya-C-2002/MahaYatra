@@ -22,6 +22,9 @@ app:
   razorpay:
     key-id: ${RAZORPAY_KEY_ID:}
     key-secret: ${RAZORPAY_KEY_SECRET:}
+  notification:
+    base-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8081}
+    api-key: ${NOTIFICATION_SERVICE_API_KEY:}
 
 server:
   port: ${PORT:8080}

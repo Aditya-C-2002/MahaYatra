@@ -8,6 +8,7 @@
 *.log
 target/
 uploads/
+notification-service/
 docs/
 reference/
 *.md

@@ -4,9 +4,11 @@ import com.mahayatra.entity.Booking;
 import com.mahayatra.entity.Payment;
 import com.mahayatra.security.CustomUserDetails;
 import com.mahayatra.service.BookingService;
+import com.mahayatra.service.NotificationClient;
 import com.mahayatra.service.PaymentService;
 import com.mahayatra.service.RazorpayCheckoutService;
 import com.mahayatra.service.RazorpayService;
+import com.mahayatra.enums.PaymentStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -32,15 +34,18 @@ public class PaymentController {
     private final BookingService bookingService;
     private final RazorpayService razorpayService;
     private final RazorpayCheckoutService razorpayCheckoutService;
+    private final NotificationClient notificationClient;
 
     public PaymentController(PaymentService paymentService,
                              BookingService bookingService,
                              RazorpayService razorpayService,
-                             RazorpayCheckoutService razorpayCheckoutService) {
+                             RazorpayCheckoutService razorpayCheckoutService,
+                             NotificationClient notificationClient) {
         this.paymentService = paymentService;
         this.bookingService = bookingService;
         this.razorpayService = razorpayService;
         this.razorpayCheckoutService = razorpayCheckoutService;
+        this.notificationClient = notificationClient;
     }
 
     @GetMapping
@@ -99,6 +104,17 @@ public class PaymentController {
         Payment payment = razorpayCheckoutService.verifyAndConfirm(
                 ref, principal.getId(), razorpayOrderId, razorpayPaymentId, razorpaySignature);
         Booking booking = bookingService.getCustomerBooking(ref, principal.getId());
+        if (payment.getStatus() == PaymentStatus.SUCCESS) {
+            notificationClient.sendEmailAsync(
+                    booking.getUser().getEmail(),
+                    "Booking Confirmed — " + booking.getBookingReference(),
+                    "Namaste " + booking.getUser().getFullName() + ",\n\n"
+                            + "Your payment of INR " + payment.getAmount() + " via " + payment.getGatewayName()
+                            + " is verified.\nBooking Reference: " + booking.getBookingReference()
+                            + "\nPackage: " + booking.getTourPackage().getTitle()
+                            + "\nTravel Dates: " + booking.getTravelStartDate() + " to " + booking.getTravelEndDate()
+                            + "\n\nThank you for choosing MahaYatra!");
+        }
         model.addAttribute("pageTitle", "Payment Result — " + ref);
         model.addAttribute("activeNav", "dashboard");
         model.addAttribute("activeSide", "payments");
@@ -117,6 +133,16 @@ public class PaymentController {
         try {
             Payment payment = paymentService.processBookingPayment(ref, principal.getId(), outcome);
             Booking booking = bookingService.getCustomerBooking(ref, principal.getId());
+            if (payment.getStatus() == PaymentStatus.SUCCESS) {
+                notificationClient.sendEmailAsync(
+                        booking.getUser().getEmail(),
+                        "Booking Confirmed — " + booking.getBookingReference(),
+                        "Namaste " + booking.getUser().getFullName() + ",\n\n"
+                                + "Your payment of INR " + payment.getAmount() + " via " + payment.getGatewayName()
+                                + " is confirmed.\nBooking Reference: " + booking.getBookingReference()
+                                + "\nPackage: " + booking.getTourPackage().getTitle()
+                                + "\n\nThank you for choosing MahaYatra!");
+            }
             model.addAttribute("pageTitle", "Payment Result — " + ref);
             model.addAttribute("activeNav", "dashboard");
             model.addAttribute("activeSide", "payments");

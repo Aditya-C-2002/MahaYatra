@@ -2,6 +2,7 @@ package com.mahayatra.controller.publicsite;
 
 import com.mahayatra.dto.ContactInquiryForm;
 import com.mahayatra.service.ContactInquiryService;
+import com.mahayatra.service.NotificationClient;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,9 +19,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PublicInfoController {
 
     private final ContactInquiryService contactInquiryService;
+    private final NotificationClient notificationClient;
 
-    public PublicInfoController(ContactInquiryService contactInquiryService) {
+    public PublicInfoController(ContactInquiryService contactInquiryService,
+                                NotificationClient notificationClient) {
         this.contactInquiryService = contactInquiryService;
+        this.notificationClient = notificationClient;
     }
 
     @GetMapping("/about")
@@ -75,6 +79,12 @@ public class PublicInfoController {
         }
 
         contactInquiryService.submitInquiry(form);
+        notificationClient.sendEmailAsync(
+                form.getEmail(),
+                "Inquiry Received — MahaYatra",
+                "Namaste " + form.getName() + ",\n\n"
+                        + "Thank you for contacting MahaYatra regarding: " + form.getSubject()
+                        + "\nOur travel team will reply shortly.\n\n— MahaYatra Team");
         redirectAttributes.addFlashAttribute("successMessage",
                 "Thank you! Your inquiry has been received. Our team will respond shortly.");
         return "redirect:/contact";

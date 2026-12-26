@@ -18,6 +18,7 @@ import com.mahayatra.repository.RoleRepository;
 import com.mahayatra.repository.TourPackageRepository;
 import com.mahayatra.repository.UserRepository;
 import com.mahayatra.security.CustomUserDetails;
+import com.mahayatra.service.NotificationClient;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -52,6 +53,7 @@ public class AdminPortalController {
     private final PaymentRepository paymentRepository;
     private final ReviewRepository reviewRepository;
     private final ContactInquiryRepository inquiryRepository;
+    private final NotificationClient notificationClient;
 
     public AdminPortalController(UserRepository userRepository,
                                  RoleRepository roleRepository,
@@ -60,7 +62,8 @@ public class AdminPortalController {
                                  BookingRepository bookingRepository,
                                  PaymentRepository paymentRepository,
                                  ReviewRepository reviewRepository,
-                                 ContactInquiryRepository inquiryRepository) {
+                                 ContactInquiryRepository inquiryRepository,
+                                 NotificationClient notificationClient) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.tourPackageRepository = tourPackageRepository;
@@ -69,6 +72,7 @@ public class AdminPortalController {
         this.paymentRepository = paymentRepository;
         this.reviewRepository = reviewRepository;
         this.inquiryRepository = inquiryRepository;
+        this.notificationClient = notificationClient;
     }
 
     @GetMapping("/dashboard")
@@ -153,22 +157,29 @@ public class AdminPortalController {
             @PathVariable String ref,
             @RequestParam String decision,
             RedirectAttributes redirectAttributes) {
-        Booking booking = bookingRepository.findByBookingReference(ref)
+        Booking booking = bookingRepository.findByReferenceWithDetails(ref)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
         if (booking.getBookingStatus() != BookingStatus.CANCELLATION_REQUESTED) {
             redirectAttributes.addFlashAttribute("warningMessage", "Booking is not awaiting cancellation review.");
             return "redirect:/admin/bookings";
         }
+        String emailBody;
         if ("approve".equalsIgnoreCase(decision)) {
             booking.setBookingStatus(BookingStatus.CANCELLED);
             redirectAttributes.addFlashAttribute("successMessage", "Cancellation approved for " + ref);
+            emailBody = "Your cancellation request for booking " + ref + " has been approved. Status is now CANCELLED.";
         } else {
             // Restore CONFIRMED if the booking already has a successful payment; otherwise PENDING_PAYMENT
             boolean alreadyPaid = paymentRepository.existsByBookingIdAndStatus(booking.getId(), PaymentStatus.SUCCESS);
             booking.setBookingStatus(alreadyPaid ? BookingStatus.CONFIRMED : BookingStatus.PENDING_PAYMENT);
             redirectAttributes.addFlashAttribute("successMessage", "Cancellation rejected for " + ref);
+            emailBody = "Your cancellation request for booking " + ref + " was declined. Current status: " + booking.getBookingStatus() + ".";
         }
         bookingRepository.save(booking);
+        notificationClient.sendEmailAsync(
+                booking.getUser().getEmail(),
+                "Cancellation Update — " + ref,
+                "Namaste " + booking.getUser().getFullName() + ",\n\n" + emailBody + "\n\n— MahaYatra Team");
         return "redirect:/admin/bookings";
     }
 
