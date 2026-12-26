@@ -7,25 +7,37 @@
     <div class="row g-4">
         <div class="col-lg-3"><aside th:replace="~{fragments/sidebar :: agentSidebar(${activeSide})}"></aside></div>
         <div class="col-lg-9">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
             <div class="card border-0 shadow-sm p-4">
                 <h4 class="fw-bold mb-4" th:text="${editingId == null ? 'Create Tour Package' : 'Edit Tour Package'}">Package Form</h4>
                 <form th:action="${editingId == null} ? @{/agent/packages} : @{/agent/packages/{id}(id=${editingId})}"
-                      th:object="${tourPackageForm}" method="post" novalidate>
+                      th:object="${tourPackageForm}" method="post" enctype="multipart/form-data" novalidate>
                     <div class="row g-3">
                         <div class="col-md-6"><label class="form-label small fw-medium">Title *</label><input type="text" th:field="*{title}" class="form-control" th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{title}"></div></div>
                         <div class="col-md-6"><label class="form-label small fw-medium">URL Slug *</label><input type="text" th:field="*{slug}" class="form-control" placeholder="lonavala-weekend-tour" th:classappend="${#fields.hasErrors('slug')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{slug}"></div></div>
-                        <div class="col-md-4"><label class="form-label small fw-medium">Departure City *</label><input type="text" th:field="*{departureCity}" class="form-control"></div>
-                        <div class="col-md-4"><label class="form-label small fw-medium">Days *</label><input type="number" min="1" th:field="*{durationDays}" class="form-control"></div>
-                        <div class="col-md-4"><label class="form-label small fw-medium">Nights *</label><input type="number" min="0" th:field="*{durationNights}" class="form-control"></div>
-                        <div class="col-md-4"><label class="form-label small fw-medium">Original Price (₹) *</label><input type="number" step="0.01" th:field="*{originalPrice}" class="form-control"></div>
-                        <div class="col-md-4"><label class="form-label small fw-medium">Selling Price (₹) *</label><input type="number" step="0.01" th:field="*{sellingPrice}" class="form-control"></div>
-                        <div class="col-md-4"><label class="form-label small fw-medium">Child Price (₹) *</label><input type="number" step="0.01" th:field="*{childPrice}" class="form-control"></div>
-                        <div class="col-12"><label class="form-label small fw-medium">Summary *</label><input type="text" th:field="*{summary}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Departure City *</label><input type="text" th:field="*{departureCity}" class="form-control" th:classappend="${#fields.hasErrors('departureCity')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{departureCity}"></div></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Days *</label><input type="number" min="1" th:field="*{durationDays}" class="form-control" th:classappend="${#fields.hasErrors('durationDays')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{durationDays}"></div></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Nights *</label><input type="number" min="0" th:field="*{durationNights}" class="form-control" th:classappend="${#fields.hasErrors('durationNights')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{durationNights}"></div></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Original Price (₹) *</label><input type="number" step="0.01" th:field="*{originalPrice}" class="form-control" th:classappend="${#fields.hasErrors('originalPrice')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{originalPrice}"></div></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Selling Price (₹) *</label><input type="number" step="0.01" th:field="*{sellingPrice}" class="form-control" th:classappend="${#fields.hasErrors('sellingPrice')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{sellingPrice}"></div></div>
+                        <div class="col-md-4"><label class="form-label small fw-medium">Child Price (₹) *</label><input type="number" step="0.01" th:field="*{childPrice}" class="form-control" th:classappend="${#fields.hasErrors('childPrice')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{childPrice}"></div></div>
+                        <div class="col-12"><label class="form-label small fw-medium">Summary *</label><input type="text" th:field="*{summary}" class="form-control" th:classappend="${#fields.hasErrors('summary')} ? 'is-invalid'"><div class="invalid-feedback" th:errors="*{summary}"></div></div>
                         <div class="col-12"><label class="form-label small fw-medium">Description</label><textarea rows="3" th:field="*{description}" class="form-control"></textarea></div>
                         <div class="col-md-6"><label class="form-label small fw-medium">Inclusions</label><textarea rows="2" th:field="*{inclusions}" class="form-control"></textarea></div>
                         <div class="col-md-6"><label class="form-label small fw-medium">Exclusions</label><textarea rows="2" th:field="*{exclusions}" class="form-control"></textarea></div>
-                        <div class="col-md-6"><label class="form-label small fw-medium">Cover Image Path</label><input type="text" th:field="*{coverImageUrl}" class="form-control"></div>
-                        <div class="col-md-6 d-flex align-items-end gap-3 pb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Upload Cover Image (JPG / PNG / WebP, max 2 MB)</label>
+                            <input type="file" name="coverImageFile" class="form-control" accept="image/jpeg,image/png,image/webp">
+                            <div class="form-text">Leave empty to keep the current image path below.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-medium">Current / Fallback Image Path</label>
+                            <input type="text" th:field="*{coverImageUrl}" class="form-control">
+                            <div class="mt-2" th:if="${tourPackageForm.coverImageUrl != null and !#strings.isEmpty(tourPackageForm.coverImageUrl)}">
+                                <img th:src="${tourPackageForm.coverImageUrl}" alt="Current cover" class="rounded border" style="height: 54px; width: 96px; object-fit: cover;">
+                            </div>
+                        </div>
+                        <div class="col-12 d-flex align-items-center gap-3 pt-1">
                             <div class="form-check"><input class="form-check-input" type="checkbox" th:field="*{featured}"><label class="form-check-label small">Featured</label></div>
                             <div class="form-check"><input class="form-check-input" type="checkbox" th:field="*{dataVerified}"><label class="form-check-label small">Verified</label></div>
                             <div class="form-check"><input class="form-check-input" type="checkbox" th:field="*{active}"><label class="form-check-label small">Active</label></div>

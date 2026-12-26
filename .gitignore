@@ -25,6 +25,9 @@ Thumbs.db
 *.log
 logs/
 
+# Uploaded demo images
+uploads/
+
 # Local-only reference & planning notes (not part of the repository)
 reference/
 docs/project-analysis.md

@@ -23,7 +23,7 @@
                         </tbody>
                     </table>
                 </div>
-                <form th:action="@{/agent/destinations}" th:object="${destForm}" method="post" class="border-top pt-4">
+                <form th:action="@{/agent/destinations}" th:object="${destForm}" method="post" enctype="multipart/form-data" class="border-top pt-4">
                     <h6 class="fw-semibold mb-3">Add New Destination</h6>
                     <div class="row g-3">
                         <div class="col-md-4"><label class="form-label small">Name *</label><input type="text" th:field="*{name}" class="form-control" required></div>
@@ -32,6 +32,8 @@
                         <div class="col-md-4"><label class="form-label small">Category *</label><select th:field="*{category}" class="form-select"><option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option></select></div>
                         <div class="col-md-4"><label class="form-label small">Region</label><input type="text" th:field="*{region}" class="form-control"></div>
                         <div class="col-md-4"><label class="form-label small">Best Season</label><input type="text" th:field="*{bestSeason}" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label small">Upload Cover Image (JPG/PNG/WebP, max 2 MB)</label><input type="file" name="coverImageFile" class="form-control" accept="image/jpeg,image/png,image/webp"></div>
+                        <div class="col-md-6"><label class="form-label small">Fallback Image Path</label><input type="text" th:field="*{imageUrl}" class="form-control"></div>
                         <div class="col-12"><label class="form-label small">Short Description *</label><input type="text" th:field="*{shortDescription}" class="form-control" required></div>
                         <div class="col-12 text-end"><button type="submit" class="btn btn-saffron px-4">Add Destination</button></div>
                     </div>

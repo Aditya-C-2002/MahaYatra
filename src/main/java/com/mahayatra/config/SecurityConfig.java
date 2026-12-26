@@ -42,6 +42,7 @@ public class SecurityConfig {
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
+                                "/uploads/**",
                                 "/actuator/health",
                                 "/error",
                                 "/error/403"

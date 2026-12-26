@@ -6,10 +6,17 @@ spring:
   thymeleaf:
     encoding: UTF-8
     mode: HTML
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 4MB
   web:
     error:
       include-message: never
       include-stacktrace: never
+
+app:
+  upload-dir: ${UPLOAD_DIR:uploads}
 
 server:
   port: ${PORT:8080}

@@ -20,6 +20,7 @@ import com.mahayatra.repository.ItineraryDayRepository;
 import com.mahayatra.repository.TourPackageRepository;
 import com.mahayatra.repository.UserRepository;
 import com.mahayatra.security.CustomUserDetails;
+import com.mahayatra.service.ImageStorageService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -50,6 +52,7 @@ public class AgentPortalController {
     private final BookingGuestRepository bookingGuestRepository;
     private final ContactInquiryRepository inquiryRepository;
     private final UserRepository userRepository;
+    private final ImageStorageService imageStorageService;
 
     public AgentPortalController(TourPackageRepository tourPackageRepository,
                                  DestinationRepository destinationRepository,
@@ -57,7 +60,8 @@ public class AgentPortalController {
                                  BookingRepository bookingRepository,
                                  BookingGuestRepository bookingGuestRepository,
                                  ContactInquiryRepository inquiryRepository,
-                                 UserRepository userRepository) {
+                                 UserRepository userRepository,
+                                 ImageStorageService imageStorageService) {
         this.tourPackageRepository = tourPackageRepository;
         this.destinationRepository = destinationRepository;
         this.itineraryDayRepository = itineraryDayRepository;
@@ -65,6 +69,7 @@ public class AgentPortalController {
         this.bookingGuestRepository = bookingGuestRepository;
         this.inquiryRepository = inquiryRepository;
         this.userRepository = userRepository;
+        this.imageStorageService = imageStorageService;
     }
 
     @GetMapping("/dashboard")
@@ -132,17 +137,29 @@ public class AgentPortalController {
             @AuthenticationPrincipal CustomUserDetails principal,
             @Valid @ModelAttribute TourPackageForm form,
             BindingResult bindingResult,
+            @RequestParam(value = "coverImageFile", required = false) MultipartFile coverImageFile,
             RedirectAttributes redirectAttributes,
             Model model) {
         String normalizedSlug = form.getSlug() == null ? "" : form.getSlug().trim().toLowerCase();
         if (!bindingResult.hasFieldErrors("slug") && tourPackageRepository.existsBySlugIgnoreCase(normalizedSlug)) {
             bindingResult.rejectValue("slug", "slug.duplicate", "A package with this URL slug already exists.");
         }
+        validatePackageDurationAndPrice(form, bindingResult);
+        String uploadedUrl = storeOptionalImage(coverImageFile, model);
+        if (uploadedUrl == null && model.containsAttribute("errorMessage")) {
+            model.addAttribute("pageTitle", "Create Package — MahaYatra");
+            model.addAttribute("activeSide", "packages");
+            model.addAttribute("editingId", null);
+            return "agent/package-form";
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("pageTitle", "Create Package — MahaYatra");
             model.addAttribute("activeSide", "packages");
             model.addAttribute("editingId", null);
             return "agent/package-form";
+        }
+        if (uploadedUrl != null) {
+            form.setCoverImageUrl(uploadedUrl);
         }
         TourPackage pkg = new TourPackage();
         applyPackageForm(pkg, form);
@@ -158,17 +175,29 @@ public class AgentPortalController {
             @PathVariable Long id,
             @Valid @ModelAttribute TourPackageForm form,
             BindingResult bindingResult,
+            @RequestParam(value = "coverImageFile", required = false) MultipartFile coverImageFile,
             RedirectAttributes redirectAttributes,
             Model model) {
         String normalizedSlug = form.getSlug() == null ? "" : form.getSlug().trim().toLowerCase();
         if (!bindingResult.hasFieldErrors("slug") && tourPackageRepository.existsBySlugIgnoreCaseAndIdNot(normalizedSlug, id)) {
             bindingResult.rejectValue("slug", "slug.duplicate", "Another package already uses this URL slug.");
         }
+        validatePackageDurationAndPrice(form, bindingResult);
+        String uploadedUrl = storeOptionalImage(coverImageFile, model);
+        if (uploadedUrl == null && model.containsAttribute("errorMessage")) {
+            model.addAttribute("pageTitle", "Edit Package — MahaYatra");
+            model.addAttribute("activeSide", "packages");
+            model.addAttribute("editingId", id);
+            return "agent/package-form";
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("pageTitle", "Edit Package — MahaYatra");
             model.addAttribute("activeSide", "packages");
             model.addAttribute("editingId", id);
             return "agent/package-form";
+        }
+        if (uploadedUrl != null) {
+            form.setCoverImageUrl(uploadedUrl);
         }
         TourPackage pkg = tourPackageRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Package not found"));
@@ -250,6 +279,7 @@ public class AgentPortalController {
     public String createDestination(
             @Valid @ModelAttribute("destForm") DestinationForm form,
             BindingResult bindingResult,
+            @RequestParam(value = "coverImageFile", required = false) MultipartFile coverImageFile,
             RedirectAttributes redirectAttributes,
             Model model) {
         String normalizedSlug = form.getSlug() == null ? "" : form.getSlug().trim().toLowerCase();
@@ -265,6 +295,11 @@ public class AgentPortalController {
             model.addAttribute("categories", DestinationCategory.values());
             return "agent/destinations";
         }
+        String uploadedUrl = storeOptionalImage(coverImageFile, model);
+        if (uploadedUrl == null && model.containsAttribute("errorMessage")) {
+            redirectAttributes.addFlashAttribute("errorMessage", model.getAttribute("errorMessage"));
+            return "redirect:/agent/destinations";
+        }
         Destination dest = new Destination();
         dest.setName(form.getName().trim());
         dest.setSlug(form.getSlug().trim().toLowerCase());
@@ -274,7 +309,8 @@ public class AgentPortalController {
         dest.setShortDescription(form.getShortDescription().trim());
         dest.setDescription(form.getDescription());
         dest.setBestSeason(form.getBestSeason());
-        dest.setImageUrl(form.getImageUrl() == null || form.getImageUrl().isBlank() ? "/images/img-2.jpg" : form.getImageUrl().trim());
+        dest.setImageUrl(uploadedUrl != null ? uploadedUrl
+                : (form.getImageUrl() == null || form.getImageUrl().isBlank() ? "/images/img-2.jpg" : form.getImageUrl().trim()));
         dest.setActive(true);
         destinationRepository.save(dest);
         redirectAttributes.addFlashAttribute("successMessage", "Destination added: " + dest.getName());
@@ -346,6 +382,30 @@ public class AgentPortalController {
         inquiryRepository.save(inquiry);
         redirectAttributes.addFlashAttribute("successMessage", "Inquiry #" + id + " updated.");
         return "redirect:/agent/inquiries";
+    }
+
+    private void validatePackageDurationAndPrice(TourPackageForm form, BindingResult bindingResult) {
+        if (form.getDurationNights() >= form.getDurationDays()) {
+            bindingResult.rejectValue("durationNights", "duration.invalid",
+                    "Nights must be less than Days (e.g., 2 Days / 1 Night).");
+        }
+        if (form.getOriginalPrice() != null && form.getSellingPrice() != null
+                && form.getSellingPrice().compareTo(form.getOriginalPrice()) > 0) {
+            bindingResult.rejectValue("sellingPrice", "price.invalid",
+                    "Selling price cannot exceed original price.");
+        }
+    }
+
+    private String storeOptionalImage(MultipartFile file, Model model) {
+        if (file == null || file.isEmpty()) {
+            return null;
+        }
+        try {
+            return imageStorageService.storeImage(file);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return null;
+        }
     }
 
     private void applyPackageForm(TourPackage pkg, TourPackageForm form) {
