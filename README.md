@@ -4,6 +4,14 @@ A database-driven, role-based **Java 21 + Spring Boot 4.2.0** web application fo
 
 > **Demo & Payment Notice:** All seeded accounts, itineraries marked as demo placeholders, and payment flows use **synthetic demo data** and **Razorpay Test Mode** (no real customer data or real money). Card numbers, expiry dates, and CVV are never collected or stored by this application.
 
+## Live Demo (Deployed on Render + TiDB Cloud Starter)
+
+- **Web Application:** https://mahayatra-pi1u.onrender.com
+- **Health Check:** https://mahayatra-pi1u.onrender.com/actuator/health
+- **Notification Microservice Health:** https://mahayatra-notification.onrender.com/api/health
+
+> **Free-tier note:** Render free web services spin down after ~15 minutes of inactivity, so the first request may take 30–60 seconds to wake up.
+
 ---
 
 ## Architecture
