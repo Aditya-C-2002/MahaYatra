@@ -24,6 +24,9 @@
            th:classappend="${activeSide == 'password'} ? 'active' : 'text-dark'"
            th:href="@{/account/change-password}">Change Password</a>
         <a class="nav-link text-dark" th:href="@{/packages}">Browse Packages</a>
+        <form th:action="@{/customer/logout}" method="post" class="mt-2 px-2">
+            <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Portal Sign Out</button>
+        </form>
     </nav>
 </aside>
 
@@ -43,6 +46,9 @@
         <hr class="my-2">
         <a class="nav-link text-dark" th:href="@{/account/profile}">My Profile</a>
         <a class="nav-link text-dark" th:href="@{/}">View Public Site</a>
+        <form th:action="@{/agent/logout}" method="post" class="mt-2 px-2">
+            <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Portal Sign Out</button>
+        </form>
     </nav>
 </aside>
 
@@ -65,6 +71,9 @@
         <a class="nav-link text-dark" th:href="@{/agent/packages}">Manage Packages</a>
         <a class="nav-link text-dark" th:href="@{/agent/destinations}">Manage Destinations</a>
         <a class="nav-link text-dark" th:href="@{/agent/inquiries}">Manage Inquiries</a>
+        <form th:action="@{/admin/logout}" method="post" class="mt-2 px-2">
+            <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Portal Sign Out</button>
+        </form>
     </nav>
 </aside>
 </body>

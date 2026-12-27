@@ -30,6 +30,10 @@ server:
       cookie:
         secure: ${SESSION_COOKIE_SECURE:true}
 
+app:
+  jwt:
+    secure-cookie: ${SESSION_COOKIE_SECURE:true}
+
 logging:
   level:
     root: INFO

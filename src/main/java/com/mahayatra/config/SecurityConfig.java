@@ -1,5 +1,6 @@
 package com.mahayatra.config;
 
+import com.mahayatra.security.RoleJwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -8,6 +9,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * Central Spring Security configuration enforcing authentication, RBAC, BCrypt, and CSRF protection.
@@ -23,8 +25,10 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                            RoleJwtAuthenticationFilter roleJwtAuthenticationFilter) throws Exception {
         http
+                .addFilterBefore(roleJwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         // Public browsing pages, auth forms, static assets, and health endpoint
                         .requestMatchers(
@@ -37,6 +41,12 @@ public class SecurityConfig {
                                 "/terms",
                                 "/contact",
                                 "/login",
+                                "/admin/login",
+                                "/admin/logout",
+                                "/agent/login",
+                                "/agent/logout",
+                                "/customer/login",
+                                "/customer/logout",
                                 "/register",
                                 "/forgot-password",
                                 "/css/**",

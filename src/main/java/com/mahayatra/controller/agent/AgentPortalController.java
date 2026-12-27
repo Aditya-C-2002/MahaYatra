@@ -137,7 +137,7 @@ public class AgentPortalController {
             @AuthenticationPrincipal CustomUserDetails principal,
             @Valid @ModelAttribute TourPackageForm form,
             BindingResult bindingResult,
-            @RequestParam(value = "coverImageFile", required = false) MultipartFile coverImageFile,
+            @RequestParam(required = false) MultipartFile coverImageFile,
             RedirectAttributes redirectAttributes,
             Model model) {
         String normalizedSlug = form.getSlug() == null ? "" : form.getSlug().trim().toLowerCase();
@@ -175,7 +175,7 @@ public class AgentPortalController {
             @PathVariable Long id,
             @Valid @ModelAttribute TourPackageForm form,
             BindingResult bindingResult,
-            @RequestParam(value = "coverImageFile", required = false) MultipartFile coverImageFile,
+            @RequestParam(required = false) MultipartFile coverImageFile,
             RedirectAttributes redirectAttributes,
             Model model) {
         String normalizedSlug = form.getSlug() == null ? "" : form.getSlug().trim().toLowerCase();
@@ -279,7 +279,7 @@ public class AgentPortalController {
     public String createDestination(
             @Valid @ModelAttribute("destForm") DestinationForm form,
             BindingResult bindingResult,
-            @RequestParam(value = "coverImageFile", required = false) MultipartFile coverImageFile,
+            @RequestParam(required = false) MultipartFile coverImageFile,
             RedirectAttributes redirectAttributes,
             Model model) {
         String normalizedSlug = form.getSlug() == null ? "" : form.getSlug().trim().toLowerCase();
