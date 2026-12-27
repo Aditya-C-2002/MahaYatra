@@ -59,14 +59,15 @@ Open all 3 portals at the same time in **3 normal tabs of the same browser windo
 
 *(Standard unified session login is also available at `/login`, and public sign-up at `/register` strictly assigns `ROLE_CUSTOMER`.)*
 
-### Demo Account Setup
-| Role | Recommended Demo Email | How It Is Provisioned |
-|---|---|---|
-| **Customer** | `traveler@mahayatra.local` | Self-register via `/register` |
-| **Travel Agent** | `agent@mahayatra.local` | Self-register via `/register`, then promote in `/admin/users` |
-| **Admin** | `admin@mahayatra.local` | Bootstrapped once from `ADMIN_INIT_EMAIL` & `ADMIN_INIT_PASSWORD` env vars |
+### Synthetic Demo Credentials *(For Live Demo Walkthroughs)*
+| Role | Email | Password | Portal URL | Scope |
+|---|---|---|---|---|
+| **Customer** | `traveler@mahayatra.local` | `Demo@2026` | `/customer/login` | Browse tours, book, add travelers, pay (Razorpay Test Mode), cancel, review |
+| **Travel Agent** | `agent@mahayatra.local` | `Demo@2026` | `/agent/login` | Packages, itineraries, destinations, cover uploads, bookings, inquiries |
 
-> **Security Note:** Never commit real passwords to GitHub. When deploying a live public demo for interviewers, use dedicated synthetic accounts (never personal passwords) and keep the `ADMIN` password strictly in environment variables for live walkthroughs.
+*(An `ADMIN` governance account is also bootstrapped via `ADMIN_INIT_EMAIL` & `ADMIN_INIT_PASSWORD` environment variables for live interview walkthroughs at `/admin/login`. Use `/register` for Customer sign-up and promote the Travel Agent account via `/admin/users` during initial setup.)*
+
+> **Security Note:** Never reuse personal passwords or commit your `ADMIN` password to GitHub. Only synthetic demo accounts with test data are listed above.
 
 ---
 
